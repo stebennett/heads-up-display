@@ -54,6 +54,15 @@ Meetings (`widgets/meetings`):
 - [x] Verified with real Outlook meetings (multi-day blocks are left out as a result)
 - [ ] Local scheduled job created in the Claude desktop app, so the feed stays current
 
+Claude usage (`widgets/claude-usage`):
+
+- [x] Widget shows percentage of each plan limit used, with reset times, for the logged-in account
+- [x] Token counts for today and the last 7 days from local transcripts
+- [x] Unit tests; token totals cross-checked against a separate count; checked in the real app on the bar
+- [x] Sessions in progress: counts of working, waiting and idle, with names
+- [x] Clock and system widgets narrowed so all four fit the 12 columns
+- [x] README up to date
+
 Not started: incidents, sprint, Slack mentions, as plugins using the mechanism above.
 
 ## Phase 3: Packaging and launch-at-login (not started)

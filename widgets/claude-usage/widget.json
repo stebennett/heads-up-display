@@ -1,0 +1,1 @@
+{ "id": "claude-usage", "name": "Claude usage", "version": "1.0.0", "width": 4, "main": "main.js", "refreshSeconds": 10 }

@@ -45,7 +45,7 @@ code path as the menu, prints where the window landed and quits.
 
 The display is a row of widgets. Each widget is a folder with a `widget.json` manifest, an
 `index.html` (shown in a sandboxed iframe) and an optional `main.js` data provider that runs
-in the main process on a timer and pushes data to the page. Built-ins (`clock`, `meetings`, `uptime`) are in
+in the main process on a timer and pushes data to the page. Built-ins (`claude-usage`, `clock`, `meetings`, `uptime`) are in
 `widgets/`; add your own through the menu-bar icon → **Open widgets folder**, then
 **Reload widgets**. Order and hide widgets with `widgets.order` / `widgets.disabled` in
 `heads-up.config.json`.
@@ -53,6 +53,12 @@ in the main process on a timer and pushes data to the page. Built-ins (`clock`, 
 The built-in `meetings` widget shows the time to your next meeting and an outline of what follows.
 It reads a local file that a scheduled Claude job fills from Outlook; see
 [its README](widgets/meetings/README.md) for the job prompt and file format.
+
+The built-in `claude-usage` widget shows how much of your Claude plan limits you have used and your
+token counts, plus the sessions in progress, for the account Claude Code is logged in to; see
+[its README](widgets/claude-usage/README.md) for what each number covers.
+
+The four built-ins fill the 12 columns, so hide one to make room for a widget of your own.
 
 **Writing a widget?** Start with the [widget developer guide](docs/WIDGETS.md): a five-minute
 quick start, the manifest and SDK reference, a worked example
@@ -78,5 +84,6 @@ quick start, the manifest and SDK reference, a worked example
 
 Phase 1 (minimal app), 1b (menu-bar screen picker), 2a (widget plugin mechanism) and 2c
 (widget developer docs) complete.
-Phase 2b (real data widgets) is in progress: the meetings widget is built; its Outlook job needs setting up.
+Phase 2b (real data widgets) is in progress: the meetings and Claude usage widgets are built; the
+meetings widget's Outlook job needs setting up.
 Next: more data widgets, packaging, launch-at-login. See `TODOS.md`.

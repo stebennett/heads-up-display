@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="hud-widget://sdk/base.css">
+  <script src="hud-widget://sdk/sdk.js"></script>
+  <script src="view.js"></script>
+  <style>
+    header { display: flex; gap: 8px; align-items: baseline; white-space: nowrap; margin-bottom: 2px; }
+    #account { flex: 1; min-width: 0; text-align: right; font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+    .limit { display: grid; grid-template-columns: 58px 1fr 46px 68px; gap: 6px; align-items: center;
+      font-size: 14px; line-height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .limit span { overflow: hidden; text-overflow: ellipsis; }
+    .percent { font-size: 18px; text-align: right; }
+    .resets { font-size: 12px; text-align: right; color: var(--muted); }
+    .bar { height: 6px; border-radius: 3px; background: #2a2a2a; overflow: hidden; }
+    .fill { height: 100%; background: var(--accent); }
+    .warn .fill { background: #ffb340; } .warn .percent { color: #ffb340; }
+    .high .fill { background: var(--bad); } .high .percent { color: var(--bad); }
+    table { width: 100%; border-collapse: collapse; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    th, td { padding: 0; text-align: right; font-size: 15px; line-height: 18px; font-weight: 400; }
+    th { font-size: 11px; line-height: 14px; color: var(--muted); }
+    th:first-child, td:first-child { text-align: left; }
+    td:first-child { font-size: 14px; }
+    #sessions { margin-top: 4px; font-size: 13px; line-height: 17px; white-space: nowrap; }
+    #names { display: flex; gap: 10px; }
+    #names[hidden] { display: none; }
+    #names span { overflow: hidden; text-overflow: ellipsis; }
+    #names .more { flex: none; }
+    .working { color: var(--accent); }
+    .waiting { color: #ffb340; }
+    #status { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <header><span class="title">Claude usage</span><span id="account" class="muted"></span></header>
+  <div id="limits"></div>
+  <table id="tokens" hidden>
+    <thead><tr><th>Tokens, this Mac</th><th>Total</th><th>In</th><th>Out</th><th>Cached</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div id="sessions" hidden>
+    <div><span class="muted">Sessions</span> <span id="summary"></span></div>
+    <div id="names"></div>
+  </div>
+  <div id="status" class="error"></div>
+  <script>
+    function el(id) { return document.getElementById(id); }
+    function make(tag, cls, text) {
+      var e = document.createElement(tag);
+      e.className = cls;
+      if (text !== undefined) e.textContent = text;
+      return e;
+    }
+    function limitRow(l) {
+      var row = make("div", "limit " + l.level);
+      var bar = make("div", "bar");
+      var fill = make("div", "fill");
+      fill.style.width = Math.min(100, l.percent) + "%";
+      bar.append(fill);
+      row.append(make("span", "", l.label), bar, make("span", "percent", l.percent + "%"), make("span", "resets", l.resets));
+      return row;
+    }
+    function tokenRow(cells) {
+      var tr = document.createElement("tr");
+      cells.forEach(function (c) { tr.append(make("td", "", c)); });
+      return tr;
+    }
+    HUD.onData(function (data, meta) {
+      el("status").textContent = meta.error || "";
+      if (!data) return;
+      var view = ClaudeUsage.buildView(data, Date.now());
+      el("account").textContent = view.account;
+      el("limits").replaceChildren.apply(el("limits"), view.limits.map(limitRow));
+      el("rows").replaceChildren.apply(el("rows"), view.tokens.map(tokenRow));
+      el("tokens").hidden = false;
+      el("summary").textContent = view.sessions.summary;
+      var names = view.sessions.names.map(function (s) { return make("span", s.state, s.name); });
+      if (view.sessions.more) names.push(make("span", "muted more", "+" + view.sessions.more));
+      el("names").replaceChildren.apply(el("names"), names);
+      el("names").hidden = !!view.status; // no room for both
+      el("sessions").hidden = false;
+      el("status").textContent = view.status;
+    });
+  </script>
+</body>
+</html>

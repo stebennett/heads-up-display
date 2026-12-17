@@ -1,1 +1,1 @@
-{ "id": "uptime", "name": "System", "version": "1.0.0", "width": 4, "main": "main.js", "refreshSeconds": 5 }
+{ "id": "uptime", "name": "System", "version": "1.0.0", "width": 2, "main": "main.js", "refreshSeconds": 5 }

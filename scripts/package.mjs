@@ -35,7 +35,7 @@ function buildDmg(app, dmg) {
   try {
     cpSync(app, join(staging, basename(app)), { recursive: true, verbatimSymlinks: true });
     symlinkSync("/Applications", join(staging, "Applications"));
-    run("hdiutil", ["create", "-volname", NAME, "-srcfolder", staging, "-format", "UDZO", "-ov", dmg]);
+    run("diskutil", ["image", "create", "from", "--volumeName", NAME, "--format", "UDZO", staging, dmg]);
   } finally {
     rmSync(staging, { recursive: true, force: true });
   }

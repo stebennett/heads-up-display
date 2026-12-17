@@ -44,8 +44,16 @@
 - [x] Commands and behaviour in the guide checked against the running app (quick-start widget, `--user-data-dir`, `npm start -- --selftest`, provider under plain `node`, error card)
 - [x] README up to date
 
-## Phase 2b: Real data widgets (not started)
+## Phase 2b: Real data widgets (in progress)
 
-Calendar / next meeting, incidents, sprint, Slack mentions, as plugins using the mechanism above.
+Meetings (`widgets/meetings`):
+
+- [x] Widget shows time to next meeting, meeting in progress and what follows, from a local calendar feed
+- [x] Unit tests, and checked on the real bar with sample meetings
+- [x] Feed format and scheduled-job prompt documented; README up to date
+- [x] Verified with real Outlook meetings (multi-day blocks are left out as a result)
+- [ ] Local scheduled job created in the Claude desktop app, so the feed stays current
+
+Not started: incidents, sprint, Slack mentions, as plugins using the mechanism above.
 
 ## Phase 3: Packaging and launch-at-login (not started)

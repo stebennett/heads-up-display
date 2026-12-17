@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="hud-widget://sdk/base.css">
+  <script src="hud-widget://sdk/sdk.js"></script>
+  <script src="view.js"></script>
+  <style>
+    #countdown { font-size: 36px; }
+    #countdown.soon { color: var(--accent); }
+    #next, li { display: flex; gap: 8px; white-space: nowrap; }
+    #next { font-size: 18px; margin-bottom: 6px; }
+    #status { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { font-size: 15px; line-height: 1.35; color: #b8b8b8; }
+    li.now { color: var(--accent); }
+    .when { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .now .when { color: inherit; }
+    .subject { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+  </style>
+</head>
+<body>
+  <div class="title">Next meeting</div>
+  <div id="countdown" class="big">–</div>
+  <div id="next"></div>
+  <ul id="rows"></ul>
+  <div id="status" class="error"></div>
+  <script>
+    var data = null;
+    var error = "";
+    function el(id) { return document.getElementById(id); }
+    function span(cls, text) {
+      var s = document.createElement("span");
+      s.className = cls;
+      s.textContent = text;
+      return s;
+    }
+    function render() {
+      el("status").textContent = error;
+      if (!data) return;
+      var view = Meetings.buildView(data, Date.now(), 3);
+      el("countdown").textContent = view.next ? view.next.countdown : "All clear";
+      el("countdown").classList.toggle("soon", !!view.next && view.next.soon);
+      el("next").replaceChildren();
+      if (view.next) el("next").append(span("when", view.next.when), span("subject", view.next.subject));
+      el("rows").replaceChildren.apply(el("rows"), view.rows.map(function (r) {
+        var li = document.createElement("li");
+        if (r.now) li.className = "now";
+        li.append(span("when", r.when), span("subject", r.subject));
+        if (r.note) li.append(span("when", r.note));
+        return li;
+      }));
+      el("status").textContent = error || view.stale;
+    }
+    HUD.onData(function (d, meta) {
+      error = meta.error || "";
+      if (d) data = d; // after a failure, keep showing the last good calendar
+      render();
+    });
+    setInterval(render, 1000); // keeps the countdown live between calendar updates
+  </script>
+</body>
+</html>

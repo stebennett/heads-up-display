@@ -1,0 +1,8 @@
+- [x] Electron + TypeScript project scaffolded
+- [x] Display matching logic with unit tests
+- [x] Window created frameless at the bar's bounds
+- [x] Re-snaps on display add/remove/metrics change
+- [x] `--list-displays` helper to discover Electron ids
+- [x] Placeholder clock page
+- [ ] Verified on the real bar (launches and matches the bar; placement not visually confirmed, needs a look)
+- [x] README up to date

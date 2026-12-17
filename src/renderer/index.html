@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+  <title>Heads-up display</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; color: #e8e8e8;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif; overflow: hidden; cursor: none; }
+    main { height: 100%; display: grid; grid-template-columns: 1fr 2fr; gap: 16px; padding: 16px; box-sizing: border-box; }
+    section { border: 1px solid #333; border-radius: 8px; padding: 12px; }
+    .placeholder { color: #555; }
+  </style>
+</head>
+<body>
+  <main>
+    <section><div id="time"></div><div id="date"></div></section>
+    <section class="placeholder">Panels go here</section>
+  </main>
+  <script>
+    function tick() {
+      const n = new Date();
+      document.getElementById("time").textContent =
+        n.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+      document.getElementById("date").textContent =
+        n.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+    }
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>

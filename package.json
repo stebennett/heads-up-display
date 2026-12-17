@@ -1,0 +1,21 @@
+{
+  "name": "heads-up-display",
+  "version": "0.1.0",
+  "description": "Electron heads-up display that locks itself full-screen to a narrow bar monitor",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && cp src/renderer/index.html dist/index.html",
+    "start": "npm run build && electron .",
+    "displays": "npm run build && electron . --list-displays",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "electron": "^45.8.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

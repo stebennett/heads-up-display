@@ -4,7 +4,7 @@
   "description": "Electron heads-up display that locks itself full-screen to a narrow bar monitor",
   "main": "dist/main.js",
   "scripts": {
-    "build": "tsc -p tsconfig.json && cp src/renderer/index.html src/assets/*.png src/widget-sdk/* dist/",
+    "build": "tsc -p tsconfig.json && cp src/renderer/*.html src/assets/*.png src/widget-sdk/* dist/",
     "start": "npm run build && electron .",
     "displays": "npm run build && electron . --list-displays",
     "test": "vitest run",

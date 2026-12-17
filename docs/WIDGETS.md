@@ -9,6 +9,7 @@ and no app code to change.
 - [The page: index.html](#the-page-indexhtml)
 - [The SDK](#the-sdk)
 - [The data provider: main.js](#the-data-provider-mainjs)
+- [Options in the menu-bar menu](#options-in-the-menu-bar-menu)
 - [Worked example: site-status](#worked-example-site-status)
 - [Sizing and layout](#sizing-and-layout)
 - [Developing and debugging](#developing-and-debugging)
@@ -95,6 +96,7 @@ The page never talks to the app directly, and the app never runs code from the p
 | `width` | no | `4` | Whole number 1-12: columns of the 12-column grid. See [Sizing](#sizing-and-layout). |
 | `main` | no | | Data provider script. Must exist if given. |
 | `refreshSeconds` | no | `30` | How often `main.js` runs. At least 1. Ignored without `main`. |
+| `options` | no | | Settings offered in the menu-bar menu. Needs `main`. See [Options](#options-in-the-menu-bar-menu). |
 
 `entry` and `main` must be relative paths that stay inside the widget folder: no leading `/`, no
 `..`, no backslashes.
@@ -171,7 +173,7 @@ different `source`.
 
 ```js
 module.exports = {
-  async fetch({ widgetId, dir }) {
+  async fetch({ widgetId, dir, options }) {
     return { hello: "world" };
   },
 };
@@ -179,7 +181,7 @@ module.exports = {
 
 | | |
 |---|---|
-| Argument | `{ widgetId, dir }`: your id and the absolute path of your widget folder. |
+| Argument | `{ widgetId, dir, options }`: your id, the absolute path of your widget folder, and the current values of your [options](#options-in-the-menu-bar-menu) (`{}` if you have none). |
 | Return | Anything plain: objects, arrays, strings, numbers, booleans, `null`. No functions or class instances. Sync or `async`. |
 | Throw / reject | Sent to the page as `meta.error` (the message). The schedule continues. |
 | Runs | Once at start-up (and after **Reload widgets**), then every `refreshSeconds`. |
@@ -190,11 +192,61 @@ module.exports = {
 
 Things worth knowing:
 
-- Read settings and secrets here, for example from a `config.json` next to the script via `dir`,
-  or from environment variables. Do not put them in `index.html`.
+- Read settings and secrets here. Use [options](#options-in-the-menu-bar-menu) for anything the user
+  should set, above all tokens; a `config.json` next to the script (via `dir`) suits longer settings.
+  Do not put secrets in `index.html`.
 - Editing `main.js` and choosing **Reload widgets** picks up the change. Files that `main.js`
   itself `require`s are cached until the app restarts.
 - A `main.js` that does not export a `fetch` function is reported once and not scheduled.
+
+## Options in the menu-bar menu
+
+A widget can add its own entries to the menu of the heads-up icon in the macOS menu bar. List them
+in `widget.json`; there is no code to write for the menu:
+
+```json
+{
+  "id": "weather",
+  "name": "Weather",
+  "main": "main.js",
+  "options": [
+    { "key": "apiKey", "label": "API key", "type": "secret", "help": "From your account page." },
+    { "key": "city", "label": "City", "type": "text", "default": "London" },
+    { "key": "fahrenheit", "label": "Use Fahrenheit", "type": "toggle" }
+  ]
+}
+```
+
+The menu then has a **Weather** submenu, and `main.js` receives the values:
+
+```js
+async fetch({ options }) {
+  if (!options.apiKey) throw new Error("Add your API key: heads-up menu-bar icon > Weather");
+  // options.city is "London" and options.fahrenheit is false until the user changes them
+}
+```
+
+| `type` | In the menu | Value in `main.js` |
+|---|---|---|
+| `secret` | **Set ...**, then **Change ...** and **Remove ...**. Opens a small window with a hidden field. | Text. Missing until set, so check for it. |
+| `text` | The label and current value. Opens a small window; saving it empty goes back to the default. | Text (`default`, or `""`) |
+| `toggle` | A tick box | `true` or `false` (`default`, or `false`) |
+
+| Field | Required | Rules |
+|---|---|---|
+| `key` | yes | Letters and digits, starting with a lowercase letter. Unique within the widget. |
+| `label` | yes | Shown in the menu and the window. |
+| `type` | yes | `secret`, `text` or `toggle`. |
+| `help` | no | A sentence shown in the window, such as where to find a token. |
+| `default` | no | Text for `text`, `true`/`false` for `toggle`. Not allowed for `secret`. |
+
+When the user changes an option, your provider restarts and runs at once, so the widget updates
+straight away. Other widgets are not touched.
+
+Values are kept in `widget-options.json` in the app's data folder, under your widget's `id`.
+Secrets are encrypted with a key that macOS holds in the Keychain. They are given only to your
+`main.js`, never to a page or the menu, unless your `main.js` returns them: don't. A widget in your
+widgets folder that replaces a built-in one with the same `id` also receives that widget's options.
 
 ## Worked example: site-status
 
@@ -351,7 +403,7 @@ only install widgets from people you trust.
 - [ ] The page handles `meta.error` and an empty first state (before any data arrives).
 - [ ] Data from outside goes in with `textContent`, never `innerHTML`.
 - [ ] Network calls in `main.js` have timeouts.
-- [ ] No secrets in `index.html`; secrets are read in `main.js` and not committed.
+- [ ] No secrets in `index.html`, or in what `main.js` returns; tokens are `secret` options.
 - [ ] The provider runs under plain `node` and returns plain data.
 - [ ] Looks right at about 300x200 and readable from a distance.
 - [ ] A short README in the widget folder says what it shows, what `config.json` / environment

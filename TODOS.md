@@ -44,6 +44,15 @@
 - [x] Commands and behaviour in the guide checked against the running app (quick-start widget, `--user-data-dir`, `npm start -- --selftest`, provider under plain `node`, error card)
 - [x] README up to date
 
+## Phase 2d: Widget options in the menu-bar menu
+
+- [x] Widgets declare options (`secret`, `text`, `toggle`) in `widget.json`, validated with the manifest
+- [x] Each widget with options gets a submenu in the menu-bar menu; small window for entering values
+- [x] Values passed to `main.js`; changing one restarts only that widget's provider
+- [x] Secrets encrypted on disk with `safeStorage`, and never sent to a page or the menu
+- [x] Unit tests, and checked end to end in the real app with a dummy token
+- [x] Developer guide, design notes and README up to date
+
 ## Phase 2b: Real data widgets (in progress)
 
 Meetings (`widgets/meetings`):

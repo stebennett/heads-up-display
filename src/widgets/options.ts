@@ -1,0 +1,52 @@
+/** An option a widget offers in the menu-bar menu. Its value is passed to the widget's main.js. */
+export type WidgetOption =
+  | { key: string; label: string; help?: string; type: "secret" }
+  | { key: string; label: string; help?: string; type: "text"; default: string }
+  | { key: string; label: string; help?: string; type: "toggle"; default: boolean };
+
+export type OptionValue = string | boolean;
+
+/** Values by option key. A secret that has not been set is absent. */
+export type OptionValues = Record<string, OptionValue>;
+
+const KEY = /^[a-z][a-zA-Z0-9]{0,40}$/;
+
+type Result = { ok: true; options: WidgetOption[] } | { ok: false; error: string };
+
+function parseOption(raw: unknown): WidgetOption | string {
+  if (typeof raw !== "object" || raw === null) return "each option must be an object";
+  const o = raw as Record<string, unknown>;
+  if (typeof o.key !== "string" || !KEY.test(o.key)) {
+    return 'option "key" must be letters and digits, starting with a lowercase letter';
+  }
+  if (typeof o.label !== "string" || o.label.trim() === "") return `option "${o.key}" needs a "label"`;
+  if (o.help !== undefined && typeof o.help !== "string") return `option "${o.key}": "help" must be text`;
+  const base = { key: o.key, label: o.label, help: o.help };
+  switch (o.type) {
+    case "secret":
+      if (o.default !== undefined) return `option "${o.key}": a secret cannot have a "default"`;
+      return { ...base, type: "secret" };
+    case "text":
+      if (o.default !== undefined && typeof o.default !== "string") return `option "${o.key}": "default" must be text`;
+      return { ...base, type: "text", default: o.default ?? "" };
+    case "toggle":
+      if (o.default !== undefined && typeof o.default !== "boolean") return `option "${o.key}": "default" must be true or false`;
+      return { ...base, type: "toggle", default: o.default ?? false };
+    default:
+      return `option "${o.key}": "type" must be secret, text or toggle`;
+  }
+}
+
+/** Validate the "options" list of a widget.json. */
+export function parseOptions(raw: unknown): Result {
+  if (raw === undefined) return { ok: true, options: [] };
+  if (!Array.isArray(raw)) return { ok: false, error: '"options" must be a list' };
+  const options: WidgetOption[] = [];
+  for (const item of raw) {
+    const option = parseOption(item);
+    if (typeof option === "string") return { ok: false, error: option };
+    if (options.some((o) => o.key === option.key)) return { ok: false, error: `option "${option.key}" is listed twice` };
+    options.push(option);
+  }
+  return { ok: true, options };
+}

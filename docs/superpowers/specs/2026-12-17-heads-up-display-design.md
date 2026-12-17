@@ -38,6 +38,13 @@ open on it automatically, fill it, and later show key information for the day.
 - Layout is a 12-column grid; order/disable via config. Both choices (12 columns, `main.js` unsandboxed) are my calls.
 - Considered: renderer-only widgets that call APIs themselves (simple, but tokens would live in page code), and `<webview>`/BrowserView per widget (stronger isolation, much heavier). Iframes + provider split chosen.
 
+## Widget options (phase 2d)
+
+- Widgets declare options in `widget.json`; the app builds the menu entries, the entry window and the storage. Considered letting a widget's `main.js` build its own menu items: more flexible, but every widget would then repeat the prompting and storage, and secrets would be handled differently each time.
+- Three types only (`secret`, `text`, `toggle`). Add more when a widget needs one.
+- Secrets use Electron `safeStorage` (encrypted file, key in the Keychain) rather than one Keychain item per secret through the `security` tool, which would put the secret on a command line.
+- Values go only to the widget's provider. Pages are not network-isolated, so they never get secrets.
+
 ## Left to later
 
 Data layer, launch-at-login, packaging, handling the reported 90-degree rotation if needed.

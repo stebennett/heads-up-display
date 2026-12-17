@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+  <title>Option</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 0; padding: 20px; font: 13px -apple-system, BlinkMacSystemFont, sans-serif; }
+    label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+    #help { margin: 0 0 12px; opacity: .7; line-height: 1.4; }
+    input { width: 100%; box-sizing: border-box; font-size: 14px; padding: 6px 8px; }
+    #error { color: #d33; min-height: 18px; margin: 6px 0; }
+    .buttons { display: flex; justify-content: flex-end; gap: 8px; }
+    button { font-size: 13px; padding: 4px 14px; }
+  </style>
+</head>
+<body>
+  <form id="form">
+    <label id="label" for="value"></label>
+    <p id="help"></p>
+    <input id="value" autocomplete="off" spellcheck="false" autofocus>
+    <div id="error" role="alert"></div>
+    <div class="buttons">
+      <button type="button" id="cancel">Cancel</button>
+      <button type="submit">Save</button>
+    </div>
+  </form>
+  <script>
+    function el(id) { return document.getElementById(id); }
+    var secret = false;
+    window.option.describe().then(function (o) {
+      if (!o) return;
+      secret = o.secret;
+      document.title = o.widgetName;
+      el("label").textContent = o.widgetName + ": " + o.label;
+      el("help").textContent = o.help || "";
+      el("value").type = secret ? "password" : "text";
+      el("value").value = o.value;
+      el("value").select();
+    });
+    el("form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (secret && !el("value").value.trim()) {
+        el("error").textContent = "Enter a value, or choose Cancel.";
+        return;
+      }
+      window.option.save(el("value").value).then(function (error) { el("error").textContent = error; });
+    });
+    el("cancel").addEventListener("click", function () { window.option.cancel(); });
+    window.addEventListener("keydown", function (e) { if (e.key === "Escape") window.option.cancel(); });
+  </script>
+</body>
+</html>

@@ -60,6 +60,10 @@ token counts, plus the sessions in progress, for the account Claude Code is logg
 
 The four built-ins fill the 12 columns, so hide one to make room for a widget of your own.
 
+Widgets can add their own options to the menu-bar icon's menu (secrets, text and tick boxes) by
+listing them in `widget.json`. Secrets are stored encrypted. See
+[Options in the menu-bar menu](docs/WIDGETS.md#options-in-the-menu-bar-menu).
+
 **Writing a widget?** Start with the [widget developer guide](docs/WIDGETS.md): a five-minute
 quick start, the manifest and SDK reference, a worked example
 ([`docs/examples/site-status`](docs/examples/site-status)), debugging tips
@@ -68,10 +72,11 @@ quick start, the manifest and SDK reference, a worked example
 ## Layout
 
 - `src/display.ts`: pure display-matching and target-resolution logic (tested)
-- `src/menu.ts`: menu-bar menu model (tested)
+- `src/menu.ts`: menu-bar menu model, including the entries widgets contribute (tested)
+- `src/optionPrompt.ts`, `src/optionPreload.ts`, `src/renderer/option.html`: the window for entering an option
 - `src/settings.ts`: persisted screen choice (tested)
 - `src/main.ts`: window lifecycle, tray icon and display events
-- `src/widgets/`: plugin core: manifest validation, discovery, layout, provider runner, path safety (tested)
+- `src/widgets/`: plugin core: manifest validation, discovery, layout, provider runner, options and their storage, path safety (tested)
 - `src/widgetHost.ts`: Electron side of the plugin system: `hud-widget://` protocol, IPC, reload
 - `src/preload.ts`: the small bridge the host page uses
 - `src/widget-sdk/`: `sdk.js` and `base.css` offered to widgets

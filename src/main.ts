@@ -1,12 +1,16 @@
-import { app, BrowserWindow, Menu, Tray, nativeImage, screen } from "electron";
+import { app, BrowserWindow, Menu, Tray, nativeImage, safeStorage, screen } from "electron";
 import { join } from "node:path";
 import { loadConfig } from "./config";
 import { resolveTarget, type Selection } from "./display";
-import { buildMenu } from "./menu";
+import { buildMenu, buildWidgetMenus } from "./menu";
+import { promptForOption, registerOptionPrompt } from "./optionPrompt";
 import { loadSelection, saveSelection } from "./settings";
 import {
-  currentWidgets, initWidgets, latestFor, openUserWidgetsFolder, registerWidgetScheme, reloadWidgets, userWidgetsDir,
+  currentWidgets, initWidgets, latestFor, openUserWidgetsFolder, registerWidgetScheme, reloadWidgets, setWidgetOption,
+  userWidgetsDir, widgetOptions,
 } from "./widgetHost";
+import type { OptionValue, WidgetOption } from "./widgets/options";
+import { createOptionStore } from "./widgets/optionStore";
 const root = join(__dirname, "..");
 const config = loadConfig(root);
 registerWidgetScheme();
@@ -63,15 +67,40 @@ function setSelection(next: Selection): void {
   saveSelection(settingsFile, selection);
   syncToDisplay();
 }
+async function setOption(widgetId: string, option: WidgetOption, value: OptionValue | undefined): Promise<void> {
+  await setWidgetOption(widgetId, option, value);
+  syncToDisplay(); // rebuilds the menu, which shows what is set
+}
+
+function editOption(widgetId: string, option: WidgetOption): void {
+  const widget = widgetOptions().find((w) => w.id === widgetId);
+  if (!widget) return;
+  const secret = option.type === "secret";
+  promptForOption({
+    widgetName: widget.name,
+    label: option.label,
+    help: option.help,
+    secret,
+    value: secret ? "" : String(widget.values[option.key] ?? ""),
+    onSave: (value) => setOption(widgetId, option, value || undefined),
+  });
+}
+
 function refreshMenu(current: Electron.Display | undefined): void {
   if (!tray) return;
   const template = buildMenu(screen.getAllDisplays(), selection, current, {
     onAuto: () => setSelection({ mode: "auto" }),
     onSelect: (d) => setSelection({ mode: "display", id: d.id, label: d.label ?? "" }),
     onOpenWidgets: openUserWidgetsFolder,
-    onReloadWidgets: reloadWidgets,
+    onReloadWidgets: () => {
+      reloadWidgets();
+      syncToDisplay(); // the widgets' own menu entries may have changed
+    },
     onQuit: () => app.quit(),
-  });
+  }, buildWidgetMenus(widgetOptions(), {
+    onEdit: editOption,
+    onSet: (id, option, value) => void setOption(id, option, value).catch((e: Error) => console.warn(`Option not saved: ${e.message}`)),
+  }));
   tray.setContextMenu(Menu.buildFromTemplate(template));
 }
 function createTray(): void {
@@ -102,10 +131,12 @@ app.whenReady().then(() => {
   settingsFile = join(app.getPath("userData"), "settings.json");
   selection = loadSelection(settingsFile);
   createTray();
+  registerOptionPrompt();
   initWidgets({
     roots: [join(root, "widgets"), userWidgetsDir()],
     sdkDir: __dirname,
     layout: () => config.widgets,
+    optionStore: createOptionStore(join(app.getPath("userData"), "widget-options.json"), safeStorage),
     getWindow: () => win,
   });
   syncToDisplay();

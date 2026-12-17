@@ -1,3 +1,5 @@
+import { parseOptions, type WidgetOption } from "./options";
+
 export interface WidgetManifest {
   /** Unique, lowercase, used in URLs and config. */
   id: string;
@@ -11,6 +13,8 @@ export interface WidgetManifest {
   main?: string;
   /** How often the provider runs, in seconds. */
   refreshSeconds: number;
+  /** Options offered in the menu-bar menu and passed to the data provider. */
+  options?: WidgetOption[];
 }
 export type ParseResult =
   | { ok: true; manifest: WidgetManifest }
@@ -49,6 +53,11 @@ export function parseManifest(raw: unknown): ParseResult {
   if (typeof refresh !== "number" || !(refresh >= 1)) {
     return { ok: false, error: '"refreshSeconds" must be a number of at least 1' };
   }
+  const parsed = parseOptions(m.options);
+  if (!parsed.ok) return { ok: false, error: parsed.error };
+  if (parsed.options.length && m.main === undefined) {
+    return { ok: false, error: '"options" need a "main" script to receive them' };
+  }
   return {
     ok: true,
     manifest: {
@@ -59,6 +68,7 @@ export function parseManifest(raw: unknown): ParseResult {
       width,
       main: m.main as string | undefined,
       refreshSeconds: refresh,
+      options: parsed.options,
     },
   };
 }

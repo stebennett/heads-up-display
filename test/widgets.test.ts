@@ -157,6 +157,25 @@ describe("startProviders", () => {
     expect(sent.find(([id]) => id === "good")![1].data).toBe(42);
     expect(sent.find(([id]) => id === "bad")![1].error).toBe("x");
   });
+  it("passes the widget's current options to each run", async () => {
+    vi.useFakeTimers();
+    let city = "London";
+    const { sent, deps: d } = deps({ fetch: (ctx: any) => ctx.options.city });
+    startProviders([withMain("a")], { ...d, options: () => ({ city }) });
+    await vi.advanceTimersByTimeAsync(0);
+    city = "Leeds";
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(sent.map(([, m]) => m.data)).toEqual(["London", "Leeds"]);
+  });
+  it("drops the result of a run that finishes after stopping", async () => {
+    let finish = (_: string) => {};
+    const { sent, deps: d } = deps({ fetch: () => new Promise<string>((r) => { finish = r; }) });
+    const stop = startProviders([withMain("a")], d);
+    stop();
+    finish("late");
+    await new Promise((r) => setTimeout(r));
+    expect(sent).toEqual([]);
+  });
   it("widgets without main are not scheduled", async () => {
     vi.useFakeTimers();
     const { sent, deps: d } = deps({ fetch: async () => 1 });

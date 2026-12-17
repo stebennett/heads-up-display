@@ -19,6 +19,7 @@ async function buildApp() {
     out,
     overwrite: true,
     name: NAME,
+    icon: join(root, "assets", "icon.icns"),
     appBundleId: "local.heads-up-display",
     appCategoryType: "public.app-category.productivity",
     asar: true,

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="hud-widget://sdk/base.css">
+  <script src="hud-widget://sdk/sdk.js"></script>
+</head>
+<body>
+  <div class="title">System</div>
+  <div id="up" class="big">–</div>
+  <div id="detail" class="muted"></div>
+  <div id="err" class="error"></div>
+  <script>
+    HUD.onData(function (d, meta) {
+      document.getElementById("err").textContent = meta.error || "";
+      if (!d) return;
+      var days = Math.floor(d.uptimeSeconds / 86400);
+      var hours = Math.floor((d.uptimeSeconds % 86400) / 3600);
+      document.getElementById("up").textContent = days + "d " + hours + "h";
+      document.getElementById("detail").textContent =
+        "load " + d.load1.toFixed(2) + " · " + d.freeMemPct + "% memory free";
+    });
+  </script>
+</body>
+</html>

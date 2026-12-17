@@ -30,6 +30,14 @@ open on it automatically, fill it, and later show key information for the day.
 - Menu-bar choice: "Automatic" (config match) or an explicit screen, persisted by id with label as fallback. If the chosen screen disappears, fall back to the bar.
 - Pure logic in `src/display.ts`, `src/menu.ts` and `src/settings.ts`, unit tested.
 
+## Widget plugins (phase 2a)
+
+- A widget is a folder: `widget.json` + `index.html` + optional `main.js`. Discovered from `widgets/` (built-in) and the userData `widgets/` folder (user wins on same id); reload from the menu bar, no rebuild.
+- Page code is sandboxed (`<iframe sandbox="allow-scripts">`, served by a `hud-widget://` protocol that can only read that widget's own folder). Widgets get data only via `postMessage` from the host.
+- Anything needing secrets or network goes in `main.js` (main process, on a timer, errors isolated per widget). `main.js` is trusted local code, not sandboxed; documented in `docs/WIDGETS.md`.
+- Layout is a 12-column grid; order/disable via config. Both choices (12 columns, `main.js` unsandboxed) are my calls.
+- Considered: renderer-only widgets that call APIs themselves (simple, but tokens would live in page code), and `<webview>`/BrowserView per widget (stronger isolation, much heavier). Iframes + provider split chosen.
+
 ## Left to later
 
 Data layer, launch-at-login, packaging, handling the reported 90-degree rotation if needed.

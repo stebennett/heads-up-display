@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="hud-widget://sdk/base.css">
+</head>
+<body>
+  <div class="title">Clock</div>
+  <div id="time" class="big"></div>
+  <div id="date" class="muted"></div>
+  <script>
+    function tick() {
+      var n = new Date();
+      document.getElementById("time").textContent =
+        n.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+      document.getElementById("date").textContent =
+        n.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+    }
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>

@@ -47,7 +47,7 @@ describe("resolveTarget", () => {
   });
 });
 describe("buildMenu", () => {
-  const h = { onAuto: () => {}, onSelect: () => {}, onQuit: () => {} };
+  const h = { onAuto: () => {}, onSelect: () => {}, onOpenWidgets: () => {}, onReloadWidgets: () => {}, onQuit: () => {} };
   const radios = (items: ReturnType<typeof buildMenu>) => items.filter((i) => i.type === "radio");
   it("lists auto plus every screen, auto checked by default", () => {
     const r = radios(buildMenu([main, second, bar], { mode: "auto" }, bar, h));

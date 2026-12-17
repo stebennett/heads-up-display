@@ -10,6 +10,8 @@ export interface MenuItem {
 export interface MenuHandlers {
   onAuto: () => void;
   onSelect: (display: DisplayLike) => void;
+  onOpenWidgets: () => void;
+  onReloadWidgets: () => void;
   onQuit: () => void;
 }
 /**
@@ -33,6 +35,9 @@ export function buildMenu(
       checked: explicit && current?.id === d.id,
       click: () => h.onSelect(d),
     })),
+    { type: "separator" },
+    { label: "Open widgets folder", click: h.onOpenWidgets },
+    { label: "Reload widgets", click: h.onReloadWidgets },
     { type: "separator" },
     { label: "Quit Heads-up display", click: h.onQuit },
   ];

@@ -4,7 +4,12 @@ import { loadConfig } from "./config";
 import { resolveTarget, type Selection } from "./display";
 import { buildMenu } from "./menu";
 import { loadSelection, saveSelection } from "./settings";
-const config = loadConfig(join(__dirname, ".."));
+import {
+  currentWidgets, initWidgets, latestFor, openUserWidgetsFolder, registerWidgetScheme, reloadWidgets, userWidgetsDir,
+} from "./widgetHost";
+const root = join(__dirname, "..");
+const config = loadConfig(root);
+registerWidgetScheme();
 let win: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let selection: Selection = { mode: "auto" };
@@ -30,7 +35,12 @@ function createWindow(bounds: Electron.Rectangle): BrowserWindow {
     hasShadow: false,
     show: false,
     backgroundColor: "#000000",
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      preload: join(__dirname, "preload.js"),
+    },
   });
   w.setAlwaysOnTop(true, "screen-saver"); // above the macOS menu bar, which sits over "floating" windows
   w.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
@@ -57,6 +67,8 @@ function refreshMenu(current: Electron.Display | undefined): void {
   const template = buildMenu(screen.getAllDisplays(), selection, current, {
     onAuto: () => setSelection({ mode: "auto" }),
     onSelect: (d) => setSelection({ mode: "display", id: d.id, label: d.label ?? "" }),
+    onOpenWidgets: openUserWidgetsFolder,
+    onReloadWidgets: reloadWidgets,
     onQuit: () => app.quit(),
   });
   tray.setContextMenu(Menu.buildFromTemplate(template));
@@ -89,6 +101,12 @@ app.whenReady().then(() => {
   settingsFile = join(app.getPath("userData"), "settings.json");
   selection = loadSelection(settingsFile);
   createTray();
+  initWidgets({
+    roots: [join(root, "widgets"), userWidgetsDir()],
+    sdkDir: __dirname,
+    layout: () => config.widgets,
+    getWindow: () => win,
+  });
   syncToDisplay();
   if (process.argv.includes("--selftest")) {
     settingsFile = join(app.getPath("temp"), "hud-selftest-settings.json"); // don't touch real settings
@@ -110,6 +128,20 @@ async function selfTest(): Promise<void> {
   const tb = tray?.getBounds();
   console.log(`SELFTEST tray icon bounds: ${tb ? `${tb.width}x${tb.height}@(${tb.x},${tb.y})` : "none"}`);
   console.log(`SELFTEST auto -> ${where()}`);
+  const ids = currentWidgets().map((w) => w.manifest.id);
+  const frames = win?.webContents.mainFrame.frames ?? [];
+  console.log(`SELFTEST widgets loaded: ${ids.join(",")} | iframes: ${frames.length}`);
+  for (const f of frames) {
+    const text = await f.executeJavaScript("document.body.innerText.replace(/\\s+/g,' ').trim()").catch((e: Error) => `ERR ${e.message}`);
+    console.log(`SELFTEST   ${f.url} -> ${text}`);
+  }
+  for (const f of frames) {
+    const probe = await f.executeJavaScript(
+      `[typeof window.hud, typeof require, typeof process, (() => { try { return typeof window.parent.document; } catch { return "blocked"; } })(), location.origin].join(" | ")`,
+    ).catch((e: Error) => `ERR ${e.message}`);
+    console.log(`SELFTEST   isolation ${f.url.split("/")[2]}: hud|require|process|parent.document|origin = ${probe}`);
+  }
+  console.log(`SELFTEST uptime provider data: ${JSON.stringify(latestFor("uptime")?.data)}`);
   const first = screen.getAllDisplays().find((d) => d.id !== screen.getPrimaryDisplay().id) ?? screen.getPrimaryDisplay();
   setSelection({ mode: "display", id: first.id, label: first.label });
   await wait(800);

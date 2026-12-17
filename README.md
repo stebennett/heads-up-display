@@ -41,16 +41,32 @@ use the menu bar of another screen to change the selection.
 `npm start -- --selftest` launches the real app, switches screens through the same
 code path as the menu, prints where the window landed and quits.
 
+## Widgets
+
+The display is a row of widgets. Each widget is a folder with a `widget.json` manifest, an
+`index.html` (shown in a sandboxed iframe) and an optional `main.js` data provider that runs
+in the main process on a timer and pushes data to the page. Built-ins (`clock`, `uptime`) are in
+`widgets/`; add your own through the menu-bar icon → **Open widgets folder**, then
+**Reload widgets**. Order and hide widgets with `widgets.order` / `widgets.disabled` in
+`heads-up.config.json`.
+
+See [docs/WIDGETS.md](docs/WIDGETS.md) for how to write one, including the trust model.
+
 ## Layout
 
 - `src/display.ts`: pure display-matching and target-resolution logic (tested)
 - `src/menu.ts`: menu-bar menu model (tested)
 - `src/settings.ts`: persisted screen choice (tested)
 - `src/main.ts`: window lifecycle, tray icon and display events
-- `src/renderer/index.html`: placeholder page (clock + empty panel)
-- `docs/superpowers/specs/`: design notes
+- `src/widgets/`: plugin core: manifest validation, discovery, layout, provider runner, path safety (tested)
+- `src/widgetHost.ts`: Electron side of the plugin system: `hud-widget://` protocol, IPC, reload
+- `src/preload.ts`: the small bridge the host page uses
+- `src/widget-sdk/`: `sdk.js` and `base.css` offered to widgets
+- `src/renderer/index.html`: host page that lays widgets out in a 12-column grid
+- `widgets/`: built-in widgets
+- `docs/`: widget authoring guide; `docs/superpowers/specs/`: design notes
 
 ## Status
 
-Phase 1 (minimal app) and 1b (menu-bar screen picker) complete. Next: data panels,
-packaging, launch-at-login. See `TODOS.md`.
+Phase 1 (minimal app), 1b (menu-bar screen picker) and 2a (widget plugin mechanism) complete.
+Next: real data widgets, packaging, launch-at-login. See `TODOS.md`.

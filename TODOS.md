@@ -21,6 +21,22 @@
 - [x] Verified end-to-end with `--selftest` on the real displays
 - [x] README up to date
 
-## Phase 2: Data panels (not started)
+## Phase 2a: Widget plugin mechanism
+
+- [x] Widget manifest (`widget.json`) with validation and safe paths
+- [x] Discovery from built-in and user folders; user widgets override built-ins; bad widgets reported, not fatal
+- [x] Sandboxed iframe per widget, served over `hud-widget://` from its own folder only
+- [x] Optional main-process data provider on a timer, with error isolation and no overlapping runs
+- [x] Widget SDK (`HUD.onData`) and shared `base.css`
+- [x] Ordering/hiding via config; 12-column width layout
+- [x] Menu-bar items: Open widgets folder, Reload widgets
+- [x] Built-in example widgets: `clock` (page only) and `uptime` (with provider)
+- [x] Unit tests for the plugin core (44 tests total)
+- [x] Verified in the real app with `--selftest` (iframes load, provider data arrives, sandbox isolates)
+- [x] Widget authoring guide (`docs/WIDGETS.md`) and README up to date
+
+## Phase 2b: Real data widgets (not started)
+
+Calendar / next meeting, incidents, sprint, Slack mentions, as plugins using the mechanism above.
 
 ## Phase 3: Packaging and launch-at-login (not started)

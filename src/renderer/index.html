@@ -2,31 +2,60 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-src hud-widget:">
   <title>Heads-up display</title>
   <style>
     html, body { margin: 0; height: 100%; background: #000; color: #e8e8e8;
       font-family: -apple-system, BlinkMacSystemFont, sans-serif; overflow: hidden; cursor: none; }
-    main { height: 100%; display: grid; grid-template-columns: 1fr 2fr; gap: 16px; padding: 16px; box-sizing: border-box; }
-    section { border: 1px solid #333; border-radius: 8px; padding: 12px; }
-    .placeholder { color: #555; }
+    main { height: 100%; display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px;
+      padding: 10px; box-sizing: border-box; }
+    iframe, .card { border: 1px solid #333; border-radius: 8px; width: 100%; height: 100%;
+      box-sizing: border-box; background: #0a0a0a; color-scheme: dark; min-height: 0; }
+    .card { padding: 10px 12px; font-size: 13px; color: #ff6b6b; overflow: hidden; }
+    .empty { grid-column: 1 / -1; align-self: center; text-align: center; color: #666; font-size: 16px; }
   </style>
 </head>
 <body>
-  <main>
-    <section><div id="time"></div><div id="date"></div></section>
-    <section class="placeholder">Panels go here</section>
-  </main>
+  <main id="grid"></main>
   <script>
-    function tick() {
-      const n = new Date();
-      document.getElementById("time").textContent =
-        n.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-      document.getElementById("date").textContent =
-        n.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+    // Host page: one sandboxed iframe per widget. Widgets can't reach this page, the app
+    // or each other; they only receive data messages posted here.
+    var frames = {};
+    var latest = {};
+    function post(id, msg) {
+      var f = frames[id];
+      if (f && f.contentWindow) {
+        f.contentWindow.postMessage({ source: "hud", type: "data", data: msg.data, error: msg.error, at: msg.at }, "*");
+      }
     }
-    tick();
-    setInterval(tick, 1000);
+    window.hud.onData(function (id, msg) { latest[id] = msg; post(id, msg); });
+    window.hud.getState().then(function (state) {
+      latest = state.latest;
+      var grid = document.getElementById("grid");
+      state.widgets.forEach(function (w) {
+        var f = document.createElement("iframe");
+        f.title = w.name;
+        f.setAttribute("sandbox", "allow-scripts");
+        f.style.gridColumn = "span " + w.width;
+        f.addEventListener("load", function () { if (latest[w.id]) post(w.id, latest[w.id]); });
+        f.src = w.url;
+        frames[w.id] = f;
+        grid.appendChild(f);
+      });
+      state.errors.forEach(function (e) {
+        var c = document.createElement("div");
+        c.className = "card";
+        c.style.gridColumn = "span 4";
+        c.textContent = e.dir.split("/").pop() + ": " + e.error;
+        grid.appendChild(c);
+      });
+      if (!state.widgets.length && !state.errors.length) {
+        var n = document.createElement("div");
+        n.className = "empty";
+        n.textContent = "No widgets installed";
+        grid.appendChild(n);
+      }
+    });
   </script>
 </body>
 </html>

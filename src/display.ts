@@ -14,6 +14,7 @@ export interface DisplayMatch {
 }
 export interface Config {
   display: DisplayMatch;
+  widgets?: { order?: string[]; disabled?: string[] };
 }
 /** Find the display the HUD belongs on, or undefined if it isn't connected. */
 export function pickDisplay<T extends DisplayLike>(

@@ -72,7 +72,7 @@ Meetings (`widgets/meetings`):
 - [x] Unit tests, and checked on the real bar with sample meetings
 - [x] Feed format and scheduled-job prompt documented; README up to date
 - [x] Verified with real Outlook meetings (multi-day blocks are left out as a result)
-- [ ] Local scheduled job created in the Claude desktop app, so the feed stays current
+- [x] Background job (`npm run calendar-job -- install`) keeps the feed current; installed, and its first run checked
 
 Claude usage (`widgets/claude-usage`):
 

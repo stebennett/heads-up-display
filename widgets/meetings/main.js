@@ -1,4 +1,4 @@
-// Reads the calendar feed: a JSON file written by a scheduled Claude job (see README.md).
+// Reads the calendar feed: a JSON file written by a scheduled job (see README.md).
 // It holds private data, so it lives in the app's data folder, not in this repository.
 const { readFileSync, statSync } = require("node:fs");
 const { homedir } = require("node:os");

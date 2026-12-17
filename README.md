@@ -71,8 +71,8 @@ data folder. Until you apply one, or after **Use defaults**, `widgets.order` and
 in `heads-up.config.json` decide.
 
 The built-in `meetings` widget shows the time to your next meeting and an outline of what follows.
-It reads a local file that a scheduled Claude job fills from Outlook; see
-[its README](widgets/meetings/README.md) for the job prompt and file format.
+It reads a local file that a background job fills from Outlook. Set the job up with
+`npm run calendar-job -- install`; see [its README](widgets/meetings/README.md).
 
 The built-in `claude-usage` widget shows how much of your Claude plan limits you have used and your
 token counts, plus the sessions in progress, for the account Claude Code is logged in to; see
@@ -110,6 +110,7 @@ quick start, the manifest and SDK reference, a worked example
 - `widgets/`: built-in widgets
 - `src/loginItem.ts`: the **Open at login** setting, which macOS stores
 - `assets/`: the app icon, `icon.svg` and the `icon.icns` made from it by `npm run icon` (needs `rsvg-convert`)
+- `scripts/calendar-feed.mjs`, `scripts/calendar-job.mjs`: the Outlook job for the meetings widget, and its installer (tested)
 - `scripts/package.mjs`: builds the installer with `@electron/packager` and macOS's own tools
 - `docs/WIDGETS.md`: widget developer guide; `docs/examples/`: tested example widgets;
   `docs/superpowers/specs/`: design notes
@@ -119,6 +120,6 @@ quick start, the manifest and SDK reference, a worked example
 Phase 1 (minimal app), 1b (menu-bar screen picker), 2a (widget plugin mechanism) and 2c
 (widget developer docs) complete.
 Phase 2b (real data widgets) is in progress: the meetings, Claude usage and Todoist widgets are
-built; the meetings widget's Outlook job and the Todoist token need setting up.
+built; the Todoist token needs setting up.
 Phase 3 (packaging) is built: local installer, app icon and **Open at login**.
 Next: more data widgets. See `TODOS.md`.

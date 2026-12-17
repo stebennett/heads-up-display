@@ -7,6 +7,7 @@
     "build": "tsc -p tsconfig.json && cp src/renderer/*.html src/assets/*.png src/widget-sdk/* dist/",
     "start": "npm run build && electron .",
     "displays": "npm run build && electron . --list-displays",
+    "calendar-job": "node scripts/calendar-job.mjs",
     "icon": "sh scripts/icon.sh",
     "package": "npm run build && node scripts/package.mjs",
     "test": "vitest run",

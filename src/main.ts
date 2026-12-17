@@ -49,6 +49,7 @@ function createWindow(bounds: Electron.Rectangle): BrowserWindow {
     w.show();
   });
   w.loadFile(join(__dirname, "index.html"));
+  if (process.env.HUD_DEVTOOLS) w.webContents.openDevTools({ mode: "detach" }); // for widget debugging
   w.on("closed", () => { win = null; });
   w.once("ready-to-show", () => {
     const b = w.getBounds();
@@ -130,7 +131,8 @@ async function selfTest(): Promise<void> {
   console.log(`SELFTEST auto -> ${where()}`);
   const ids = currentWidgets().map((w) => w.manifest.id);
   const frames = win?.webContents.mainFrame.frames ?? [];
-  console.log(`SELFTEST widgets loaded: ${ids.join(",")} | iframes: ${frames.length}`);
+  const cards = await win?.webContents.executeJavaScript('document.querySelectorAll(".card").length');
+  console.log(`SELFTEST widgets loaded: ${ids.join(",")} | iframes: ${frames.length} | error cards: ${cards}`);
   for (const f of frames) {
     const text = await f.executeJavaScript("document.body.innerText.replace(/\\s+/g,' ').trim()").catch((e: Error) => `ERR ${e.message}`);
     console.log(`SELFTEST   ${f.url} -> ${text}`);

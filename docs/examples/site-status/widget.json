@@ -1,0 +1,8 @@
+{
+  "id": "site-status",
+  "name": "Site status",
+  "version": "1.0.0",
+  "width": 4,
+  "main": "main.js",
+  "refreshSeconds": 60
+}

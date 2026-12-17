@@ -50,7 +50,10 @@ in the main process on a timer and pushes data to the page. Built-ins (`clock`, 
 **Reload widgets**. Order and hide widgets with `widgets.order` / `widgets.disabled` in
 `heads-up.config.json`.
 
-See [docs/WIDGETS.md](docs/WIDGETS.md) for how to write one, including the trust model.
+**Writing a widget?** Start with the [widget developer guide](docs/WIDGETS.md): a five-minute
+quick start, the manifest and SDK reference, a worked example
+([`docs/examples/site-status`](docs/examples/site-status)), debugging tips
+(`HUD_DEVTOOLS=1 npm start`, `npm start -- --selftest`) and the trust model.
 
 ## Layout
 
@@ -64,9 +67,11 @@ See [docs/WIDGETS.md](docs/WIDGETS.md) for how to write one, including the trust
 - `src/widget-sdk/`: `sdk.js` and `base.css` offered to widgets
 - `src/renderer/index.html`: host page that lays widgets out in a 12-column grid
 - `widgets/`: built-in widgets
-- `docs/`: widget authoring guide; `docs/superpowers/specs/`: design notes
+- `docs/WIDGETS.md`: widget developer guide; `docs/examples/`: tested example widgets;
+  `docs/superpowers/specs/`: design notes
 
 ## Status
 
-Phase 1 (minimal app), 1b (menu-bar screen picker) and 2a (widget plugin mechanism) complete.
+Phase 1 (minimal app), 1b (menu-bar screen picker), 2a (widget plugin mechanism) and 2c
+(widget developer docs) complete.
 Next: real data widgets, packaging, launch-at-login. See `TODOS.md`.

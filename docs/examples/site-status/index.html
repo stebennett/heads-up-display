@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="hud-widget://sdk/base.css">
+  <script src="hud-widget://sdk/sdk.js"></script>
+  <style>
+    ul { list-style: none; margin: 6px 0 0; padding: 0; }
+    li { display: flex; justify-content: space-between; font-size: 18px; padding: 2px 0; }
+    .up { color: #5ad77d; }
+    .down { color: var(--bad); }
+  </style>
+</head>
+<body>
+  <div class="title">Site status</div>
+  <ul id="list"></ul>
+  <div id="err" class="error"></div>
+  <script>
+    HUD.onData(function (sites, meta) {
+      document.getElementById("err").textContent = meta.error || "";
+      var list = document.getElementById("list");
+      list.textContent = "";
+      (sites || []).forEach(function (s) {
+        var li = document.createElement("li");
+        var name = document.createElement("span");
+        name.textContent = s.name;          // textContent, never innerHTML, for data from outside
+        var state = document.createElement("span");
+        state.className = s.ok ? "up" : "down";
+        state.textContent = s.ok ? s.ms + " ms" : (s.error || "HTTP " + s.status);
+        li.append(name, state);
+        list.appendChild(li);
+      });
+    });
+  </script>
+</body>
+</html>

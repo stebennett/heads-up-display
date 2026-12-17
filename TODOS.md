@@ -35,6 +35,15 @@
 - [x] Verified in the real app with `--selftest` (iframes load, provider data arrives, sandbox isolates)
 - [x] Widget authoring guide (`docs/WIDGETS.md`) and README up to date
 
+## Phase 2c: Developer documentation for widgets
+
+- [x] Full developer guide (`docs/WIDGETS.md`): quick start, anatomy, manifest/SDK/provider reference, sizing, debugging, security, limits, troubleshooting, share checklist
+- [x] Worked example widget (`docs/examples/site-status`) with a test that runs its provider against a local server
+- [x] Test that every built-in and example widget validates, so the docs' examples can't rot
+- [x] `HUD_DEVTOOLS=1` switch for inspecting widget pages; `--selftest` also reports error cards
+- [x] Commands and behaviour in the guide checked against the running app (quick-start widget, `--user-data-dir`, `npm start -- --selftest`, provider under plain `node`, error card)
+- [x] README up to date
+
 ## Phase 2b: Real data widgets (not started)
 
 Calendar / next meeting, incidents, sprint, Slack mentions, as plugins using the mechanism above.

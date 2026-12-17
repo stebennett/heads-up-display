@@ -5,4 +5,5 @@
 - [x] `--list-displays` helper to discover Electron ids
 - [x] Placeholder clock page
 - [x] Verified on the real bar (window bounds 960x220@(2048,1692) on LC1012-23; fixed a 30px menu-bar offset)
+- [x] Window sits above the macOS menu bar so it fills the whole bar (level `screen-saver`)
 - [x] README up to date

@@ -27,7 +27,7 @@ function createWindow(bounds: Electron.Rectangle): BrowserWindow {
     backgroundColor: "#000000",
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
-  w.setAlwaysOnTop(true, "floating");
+  w.setAlwaysOnTop(true, "screen-saver"); // above the macOS menu bar, which sits over "floating" windows
   w.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   w.once("ready-to-show", () => {
     w.setBounds(bounds); // re-apply: macOS may have constrained the initial frame

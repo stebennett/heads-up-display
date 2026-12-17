@@ -15,7 +15,7 @@ Matching order: `id` (Electron's numeric id) → `label` → `width`x`height`
 expose `displayplacer`'s persistent UUID, so size is the default match.
 If the bar is not connected the app opens nothing (it never falls back to a main
 screen) and re-snaps when the display appears, moves or changes. The window is
-frameless and always-on-top, sized to the display bounds rather than using native
+frameless and always-on-top at the `screen-saver` level (above the macOS menu bar, so it fills the whole display), sized to the display bounds rather than using native
 fullscreen, so it doesn't create a macOS Space.
 - `src/display.ts`: pure display-matching logic (tested)
 - `src/main.ts`: window lifecycle and display events

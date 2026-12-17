@@ -7,6 +7,7 @@
     "build": "tsc -p tsconfig.json && cp src/renderer/*.html src/assets/*.png src/widget-sdk/* dist/",
     "start": "npm run build && electron .",
     "displays": "npm run build && electron . --list-displays",
+    "package": "npm run build && electron-builder --mac --publish never",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
@@ -15,7 +16,34 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "electron": "^45.8.1",
+    "electron-builder": "^26.18.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
+  },
+  "build": {
+    "appId": "local.heads-up-display",
+    "productName": "Heads-up display",
+    "directories": {
+      "output": "out"
+    },
+    "files": [
+      "dist/**",
+      "widgets/**",
+      "heads-up.config.json"
+    ],
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.productivity",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "extendInfo": {
+        "LSUIElement": true
+      }
+    },
+    "dmg": {
+      "artifactName": "heads-up-display-${version}-${arch}.dmg"
+    }
   }
 }

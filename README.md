@@ -10,7 +10,22 @@ npm install
 npm start            # build and launch on the bar
 npm run displays     # list displays as Electron sees them (id, label, bounds)
 npm test             # unit tests
+npm run package      # build an installer in out/
 ```
+
+## Install on this Mac
+
+`npm run package` builds `out/heads-up-display-<version>-<arch>.dmg` for the kind of Mac it runs on.
+Open it and drag **Heads-up display** to Applications. It has no Dock icon or window of its own:
+look for its icon in the menu bar, and quit it from there.
+
+- It shares its settings, layout and user widgets with `npm start`. Run one at a time, or two copies
+  will sit on the bar.
+- `heads-up.config.json` and the built-in widgets are fixed when you package. Use the menu-bar icon
+  for the screen and layout; package again to pick up other changes.
+- The app is signed only for local use, not notarised, so macOS will block a copy downloaded on
+  another Mac. After installing a new build, macOS may ask for access to the Keychain item that
+  protects saved secrets such as the Todoist token.
 
 ## How it finds the bar
 
@@ -101,4 +116,5 @@ Phase 1 (minimal app), 1b (menu-bar screen picker), 2a (widget plugin mechanism)
 (widget developer docs) complete.
 Phase 2b (real data widgets) is in progress: the meetings, Claude usage and Todoist widgets are
 built; the meetings widget's Outlook job and the Todoist token need setting up.
-Next: more data widgets, packaging, launch-at-login. See `TODOS.md`.
+Phase 3: a local installer can be built; launch-at-login is next.
+Next: more data widgets. See `TODOS.md`.

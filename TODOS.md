@@ -93,4 +93,10 @@ Todoist (`widgets/todoist`):
 
 Not started: incidents, sprint, Slack mentions, as plugins using the mechanism above.
 
-## Phase 3: Packaging and launch-at-login (not started)
+## Phase 3: Packaging and launch-at-login (in progress)
+
+- [x] `npm run package` builds a `.dmg` for local testing
+- [x] Packaged app checked: launched through macOS, widgets load with live data, panels work
+- [x] README up to date
+- [ ] App icon (uses Electron's default)
+- [ ] Launch at login

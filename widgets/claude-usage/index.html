@@ -30,6 +30,14 @@
     .working { color: var(--accent); }
     .waiting { color: #ffb340; }
     #status { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* Narrower than 4 columns: drop what matters least so the numbers don't run together. */
+    @media (max-width: 280px) {
+      .limit { grid-template-columns: 1fr 44px 66px; }
+      .bar, th:nth-child(3), td:nth-child(3) { display: none; }
+      th:first-child { max-width: 46px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      td { font-size: 13px; }
+      #sessions { font-size: 11px; }
+    }
   </style>
 </head>
 <body>

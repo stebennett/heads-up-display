@@ -45,6 +45,13 @@ open on it automatically, fill it, and later show key information for the day.
 - Secrets use Electron `safeStorage` (encrypted file, key in the Keychain) rather than one Keychain item per secret through the `security` tool, which would put the secret on a command line.
 - Values go only to the widget's provider. Pages are not network-isolated, so they never get secrets.
 
+## Layout panel (phase 2e)
+
+- A window opened from the menu-bar menu, not editing on the bar itself: the bar hides the cursor, and its widgets are sandboxed iframes that would swallow drags.
+- The layout is saved in the app's data folder rather than written back to `heads-up.config.json`, which is in the repository and supplies the defaults.
+- One layout at a time. Considered several named layouts to switch between; left out until there is a need for a second one.
+- Still a single row of 12 columns, so the panel only deals with order, width and visibility.
+
 ## Left to later
 
 Data layer, launch-at-login, packaging, handling the reported 90-degree rotation if needed.

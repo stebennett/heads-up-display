@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+  <title>Arrange widgets</title>
+  <style>
+    :root { color-scheme: light dark; --line: #8884; --muted: #777; --bad: #d33; }
+    @media (prefers-color-scheme: dark) { :root { --muted: #aaa; --bad: #ff6b6b; } }
+    html, body { height: 100%; }
+    body { margin: 0; padding: 18px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px;
+      font: 13px -apple-system, BlinkMacSystemFont, sans-serif; user-select: none; }
+    p { margin: 0; color: var(--muted); }
+    /* Same shape and grid as the real bar (960x220). */
+    #bar { flex: none; position: relative; aspect-ratio: 960 / 220; background: #000; border-radius: 6px; padding: 6px;
+      display: grid; gap: 6px; box-sizing: border-box; overflow: hidden; }
+    .block { min-width: 0; border: 1px solid #444; border-radius: 5px; background: #161616; color: #e8e8e8;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: grab; overflow: hidden; }
+    .block span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .block small { color: #999; }
+    .block.dragging { opacity: .4; }
+    .block.target { border-color: #5ac8fa; }
+    .block.over { border-color: #ff6b6b; background: #3a1212; }
+    #rows { flex: 1; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+    li { display: flex; align-items: center; gap: 6px; padding: 6px 2px; border-bottom: 1px solid var(--line); }
+    li label { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+    li.off label { color: var(--muted); }
+    .width { width: 78px; text-align: center; font-variant-numeric: tabular-nums; }
+    .designed { width: 86px; color: var(--muted); font-size: 11px; }
+    button { font: inherit; padding: 3px 12px; }
+    li button { padding: 2px 8px; }
+    footer { display: flex; align-items: center; gap: 8px; }
+    #status { flex: 1; }
+    #status.bad { color: var(--bad); }
+  </style>
+</head>
+<body>
+  <p>Drag widgets in the preview, or use the buttons below, then choose Apply.</p>
+  <div id="bar" aria-hidden="true"></div>
+  <ul id="rows"></ul>
+  <footer>
+    <div id="status" role="status"></div>
+    <button id="reset" type="button">Use defaults</button>
+    <button id="apply" type="button">Apply</button>
+  </footer>
+  <script>
+    var columns = 12;
+    var rows = [];
+    var note = "";
+    var dragged = null;
+
+    function el(id) { return document.getElementById(id); }
+    function shown() { return rows.filter(function (r) { return r.shown; }); }
+    function used() { return shown().reduce(function (n, r) { return n + r.width; }, 0); }
+
+    function make(tag, props, children) {
+      var e = Object.assign(document.createElement(tag), props);
+      (children || []).forEach(function (c) { e.append(c); });
+      return e;
+    }
+
+    /** Change the layout, then redraw, keeping the keyboard focus on the same control. */
+    function change(fn) {
+      var focused = document.activeElement && document.activeElement.dataset.focus;
+      fn();
+      note = "";
+      draw();
+      var again = focused && document.querySelector('[data-focus="' + focused + '"]');
+      if (again) again.focus();
+    }
+
+    /** Move a row to where another one is. */
+    function moveTo(row, other) {
+      var to = rows.indexOf(other);
+      rows.splice(rows.indexOf(row), 1);
+      rows.splice(to, 0, row);
+    }
+
+    function button(row, action, text, label, enabled, fn) {
+      var b = make("button", { type: "button", textContent: text, title: label, disabled: !enabled });
+      b.setAttribute("aria-label", label + ": " + row.name);
+      b.dataset.focus = action + " " + row.id;
+      b.addEventListener("click", function () { change(fn); });
+      return b;
+    }
+
+    function drawBlock(row, startsAt) {
+      var over = startsAt + row.width > columns;
+      var b = make("div", { className: "block" + (over ? " over" : ""), draggable: true }, [
+        make("span", { textContent: row.name }),
+        make("small", { textContent: row.width }),
+      ]);
+      b.style.gridColumn = "span " + row.width;
+      b.addEventListener("dragstart", function (e) {
+        dragged = row;
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", row.id);
+        b.classList.add("dragging");
+      });
+      b.addEventListener("dragend", function () { dragged = null; draw(); });
+      b.addEventListener("dragover", function (e) {
+        if (!dragged || dragged === row) return;
+        e.preventDefault();
+        b.classList.add("target");
+      });
+      b.addEventListener("dragleave", function () { b.classList.remove("target"); });
+      b.addEventListener("drop", function (e) {
+        e.preventDefault();
+        if (dragged && dragged !== row) change(function () { moveTo(dragged, row); });
+      });
+      return b;
+    }
+
+    function drawRow(row) {
+      var on = shown();
+      var at = on.indexOf(row);
+      var box = make("input", { type: "checkbox", checked: row.shown });
+      box.dataset.focus = "show " + row.id;
+      box.addEventListener("change", function () {
+        change(function () {
+          row.shown = box.checked;
+          // keep the widgets on the bar first, with a newly shown one at the right-hand end
+          rows = rows.filter(function (r) { return r.shown && r !== row; })
+            .concat(row.shown ? [row] : [], rows.filter(function (r) { return !r.shown && r !== row; }), row.shown ? [] : [row]);
+        });
+      });
+      return make("li", { className: row.shown ? "" : "off" }, [
+        make("label", {}, [box, make("span", { textContent: row.name })]),
+        button(row, "left", "←", "Move left", at > 0, function () { moveTo(row, on[at - 1]); }),
+        button(row, "right", "→", "Move right", at >= 0 && at < on.length - 1, function () { moveTo(row, on[at + 1]); }),
+        button(row, "narrower", "−", "Narrower", row.shown && row.width > 1, function () { row.width--; }),
+        make("span", { className: "width", textContent: row.width + (row.width === 1 ? " column" : " columns") }),
+        button(row, "wider", "+", "Wider", row.shown && row.width < columns, function () { row.width++; }),
+        make("span", { className: "designed", textContent: row.width === row.designedWidth ? "" : "designed for " + row.designedWidth }),
+      ]);
+    }
+
+    function draw() {
+      var total = used();
+      var start = 0;
+      // Extra columns, when there are too many, keep every block visible while it is being fixed.
+      el("bar").style.gridTemplateColumns = "repeat(" + Math.max(columns, total) + ", minmax(0, 1fr))";
+      el("bar").replaceChildren.apply(el("bar"), shown().map(function (r) {
+        var b = drawBlock(r, start);
+        start += r.width;
+        return b;
+      }));
+      el("rows").replaceChildren.apply(el("rows"), rows.map(drawRow));
+
+      var problem = total > columns ? total + " of " + columns + " columns: hide or narrow a widget to fit."
+        : total === 0 ? "Show at least one widget." : "";
+      var free = columns - total;
+      el("status").textContent = problem || note || total + " of " + columns + " columns used" + (free ? ", " + free + " free" : "");
+      el("status").className = problem ? "bad" : "";
+      el("apply").disabled = !!problem;
+    }
+
+    function load(state) {
+      columns = state.columns;
+      rows = state.rows;
+      draw();
+    }
+
+    function finish(message) {
+      return function (result) {
+        if (!result) return;
+        if (result.error) { // keep the user's changes so they can put it right
+          el("status").textContent = result.error;
+          el("status").className = "bad";
+          return;
+        }
+        note = message;
+        load(result);
+      };
+    }
+
+    el("apply").addEventListener("click", function () {
+      var placements = shown().map(function (r) { return { id: r.id, width: r.width }; });
+      window.layout.apply(placements).then(finish("Applied."));
+    });
+    el("reset").addEventListener("click", function () { window.layout.reset().then(finish("Back to the defaults.")); });
+    window.addEventListener("keydown", function (e) { if (e.key === "Escape" && !dragged) window.close(); });
+    window.layout.get().then(function (state) { if (state) load(state); });
+  </script>
+</body>
+</html>

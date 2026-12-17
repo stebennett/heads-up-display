@@ -3,7 +3,8 @@ import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { discoverWidgets, type LoadedWidget, type WidgetError } from "./widgets/loader";
-import { arrangeWidgets, type WidgetLayoutConfig } from "./widgets/layout";
+import type { WidgetLayoutConfig } from "./widgets/layout";
+import { applyLayout, layoutRows, loadLayout, saveLayout, validatePlacements, type LayoutRow } from "./widgets/savedLayout";
 import type { OptionStore } from "./widgets/optionStore";
 import type { OptionValue, WidgetOption } from "./widgets/options";
 import { startProviders, type Provider, type WidgetMessage } from "./widgets/runner";
@@ -20,11 +21,17 @@ interface Options {
   roots: string[];
   /** Where the SDK files (sdk.js, base.css) live. */
   sdkDir: string;
-  layout: () => WidgetLayoutConfig | undefined;
+  /** Layout to use until one is saved from the panel. */
+  defaultLayout: () => WidgetLayoutConfig | undefined;
+  /** Where the layout chosen in the panel is kept. */
+  layoutFile: string;
   optionStore: OptionStore;
   getWindow: () => BrowserWindow | null;
 }
 let opts: Options;
+/** Every valid widget found, with its own width. */
+let installed: LoadedWidget[] = [];
+/** The widgets on the bar, in order, with their widths in the current layout. */
 let widgets: LoadedWidget[] = [];
 let errors: WidgetError[] = [];
 /** Stops each running widget's provider, by widget id. */
@@ -57,10 +64,15 @@ function startProvider(widget: LoadedWidget): void {
   }));
 }
 
+function arrange(): LoadedWidget[] {
+  return applyLayout(installed, loadLayout(opts.layoutFile), opts.defaultLayout());
+}
+
 function load(): void {
   const found = discoverWidgets(opts.roots);
   errors = found.errors;
-  widgets = arrangeWidgets(found.widgets, opts.layout());
+  installed = found.widgets;
+  widgets = arrange();
   for (const e of errors) console.warn(`Widget not loaded (${e.dir}): ${e.error}`);
   latest.clear();
   widgets.forEach(startProvider);
@@ -72,6 +84,37 @@ export function reloadWidgets(): void {
   load();
   opts.getWindow()?.webContents.reload();
 }
+export function currentLayout(): LayoutRow[] {
+  return layoutRows(installed, widgets);
+}
+
+/**
+ * Save a layout from the panel and show it; `undefined` goes back to the defaults. Throws if it
+ * is not valid. Widgets that stay on the bar keep running, so they don't have to fetch again.
+ */
+export function setLayout(placements: unknown): void {
+  if (placements === undefined) {
+    saveLayout(opts.layoutFile, undefined);
+  } else {
+    const shown = validatePlacements(placements);
+    const ids = new Set(shown.map((p) => p.id));
+    if (shown.some((p) => !installed.some((w) => w.manifest.id === p.id))) {
+      throw new Error("A widget in this layout is no longer installed");
+    }
+    saveLayout(opts.layoutFile, { shown, hidden: installed.map((w) => w.manifest.id).filter((id) => !ids.has(id)) });
+  }
+  widgets = arrange();
+  const onBar = new Set(widgets.map((w) => w.manifest.id));
+  for (const [id, stop] of running) {
+    if (onBar.has(id)) continue;
+    stop();
+    running.delete(id);
+    latest.delete(id);
+  }
+  widgets.filter((w) => !running.has(w.manifest.id)).forEach(startProvider);
+  opts.getWindow()?.webContents.reload();
+}
+
 /** Widgets on the display with their options and what is set, for the menu. Holds no secrets. */
 export function widgetOptions() {
   return widgets.map((w) => ({

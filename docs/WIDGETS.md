@@ -326,7 +326,13 @@ padding and 10px gaps, so each widget gets this many CSS pixels (height is about
 - The screen is 2x (retina). Use 2x images, or SVG.
 - Only system fonts are available unless you ship a font file in your folder.
 
-Order and visibility are set in `heads-up.config.json` (project root), not in the widget:
+The user decides which widgets show, their order and their widths with **Arrange widgets...** in the
+menu-bar menu. It takes effect at once and nothing over 12 columns can be applied. The `width` in
+your `widget.json` is the width the widget is designed for and starts with; the user can change it,
+so check that your page copes with being a column or two narrower. A widget installed after a layout
+was applied is added at the right-hand end; if that takes it past 12 columns, rearrange.
+
+Until a layout is applied, `heads-up.config.json` (project root) sets the order and visibility:
 
 ```json
 {
@@ -386,7 +392,7 @@ only install widgets from people you trust.
 | Symptom | Likely cause |
 |---|---|
 | Widget missing, red card on the display | Read the card or the terminal: invalid `widget.json`, a bad `id`, or a missing `entry` / `main` file. |
-| Widget missing, no card | The folder has no `widget.json`; or its `id` is listed in `widgets.disabled`; or it is nested one level too deep (widgets must be directly inside the widgets folder). |
+| Widget missing, no card | It is hidden: check **Arrange widgets...**; or the bar is already full; or the folder has no `widget.json`; or it is nested one level too deep (widgets must be directly inside the widgets folder). |
 | My widget replaced a built-in one | It has the same `id` as the built-in. Intended, but rename yours if not. |
 | Blank dark card | The page loaded but errored. Use `HUD_DEVTOOLS=1` and look at the Console. |
 | `base.css` / `sdk.js` not loading | The URL must be exactly `hud-widget://sdk/base.css` or `hud-widget://sdk/sdk.js`; nothing else under `sdk` is served. |
@@ -395,7 +401,7 @@ only install widgets from people you trust.
 | Shows `meta.error` | `fetch` threw. The message is what your code threw. |
 | Old data after an edit | Choose **Reload widgets**. If you changed a file that `main.js` requires, restart the app. |
 | Widgets wrap or are squashed | The `width` values add up to more than 12. |
-| Config change ignored | `heads-up.config.json` is only read at start-up. |
+| Config change ignored | `heads-up.config.json` is only read at start-up, and a layout applied from **Arrange widgets...** takes the place of its `widgets` section (choose **Use defaults** there to go back). |
 
 ## Checklist before you share a widget
 

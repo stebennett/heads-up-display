@@ -47,8 +47,12 @@ The display is a row of widgets. Each widget is a folder with a `widget.json` ma
 `index.html` (shown in a sandboxed iframe) and an optional `main.js` data provider that runs
 in the main process on a timer and pushes data to the page. Built-ins (`claude-usage`, `clock`, `meetings`, `todoist`, `uptime`) are in
 `widgets/`; add your own through the menu-bar icon → **Open widgets folder**, then
-**Reload widgets**. Order and hide widgets with `widgets.order` / `widgets.disabled` in
-`heads-up.config.json`.
+**Reload widgets**.
+
+**Arrange widgets...** in the same menu opens a panel where you choose which widgets show, their
+order and their widths, with a preview of the bar. Your layout is kept in `layout.json` in the app's
+data folder. Until you apply one, or after **Use defaults**, `widgets.order` and `widgets.disabled`
+in `heads-up.config.json` decide.
 
 The built-in `meetings` widget shows the time to your next meeting and an outline of what follows.
 It reads a local file that a scheduled Claude job fills from Outlook; see
@@ -62,7 +66,7 @@ The built-in `todoist` widget shows your top Todoist tasks from the Todoist API.
 token from the menu-bar icon: **Todoist > Set API token...**. See [its README](widgets/todoist/README.md).
 
 The bar holds 12 columns and the built-ins need 14, so `uptime` (System) is hidden in
-`heads-up.config.json`. Hide another to make room for a widget of your own.
+`heads-up.config.json` by default. Use **Arrange widgets...** to change what fits.
 
 Widgets can add their own options to the menu-bar icon's menu (secrets, text and tick boxes) by
 listing them in `widget.json`. Secrets are stored encrypted. See
@@ -77,10 +81,12 @@ quick start, the manifest and SDK reference, a worked example
 
 - `src/display.ts`: pure display-matching and target-resolution logic (tested)
 - `src/menu.ts`: menu-bar menu model, including the entries widgets contribute (tested)
+- `src/panelWindow.ts`: opens the small windows below
+- `src/layoutPanel.ts`, `src/layoutPreload.ts`, `src/renderer/layout.html`: the layout panel
 - `src/optionPrompt.ts`, `src/optionPreload.ts`, `src/renderer/option.html`: the window for entering an option
 - `src/settings.ts`: persisted screen choice (tested)
 - `src/main.ts`: window lifecycle, tray icon and display events
-- `src/widgets/`: plugin core: manifest validation, discovery, layout, provider runner, options and their storage, path safety (tested)
+- `src/widgets/`: plugin core: manifest validation, discovery, layout, provider runner, options and their storage, saved layouts, path safety (tested)
 - `src/widgetHost.ts`: Electron side of the plugin system: `hud-widget://` protocol, IPC, reload
 - `src/preload.ts`: the small bridge the host page uses
 - `src/widget-sdk/`: `sdk.js` and `base.css` offered to widgets

@@ -2,12 +2,13 @@ import { app, BrowserWindow, Menu, Tray, nativeImage, safeStorage, screen } from
 import { join } from "node:path";
 import { loadConfig } from "./config";
 import { resolveTarget, type Selection } from "./display";
+import { openLayoutPanel, registerLayoutPanel } from "./layoutPanel";
 import { buildMenu, buildWidgetMenus } from "./menu";
 import { promptForOption, registerOptionPrompt } from "./optionPrompt";
 import { loadSelection, saveSelection } from "./settings";
 import {
-  currentWidgets, initWidgets, latestFor, openUserWidgetsFolder, registerWidgetScheme, reloadWidgets, setWidgetOption,
-  userWidgetsDir, widgetOptions,
+  currentLayout, currentWidgets, initWidgets, latestFor, openUserWidgetsFolder, registerWidgetScheme, reloadWidgets, setLayout,
+  setWidgetOption,  userWidgetsDir, widgetOptions,
 } from "./widgetHost";
 import type { OptionValue, WidgetOption } from "./widgets/options";
 import { createOptionStore } from "./widgets/optionStore";
@@ -91,6 +92,7 @@ function refreshMenu(current: Electron.Display | undefined): void {
   const template = buildMenu(screen.getAllDisplays(), selection, current, {
     onAuto: () => setSelection({ mode: "auto" }),
     onSelect: (d) => setSelection({ mode: "display", id: d.id, label: d.label ?? "" }),
+    onArrangeWidgets: openLayoutPanel,
     onOpenWidgets: openUserWidgetsFolder,
     onReloadWidgets: () => {
       reloadWidgets();
@@ -132,10 +134,18 @@ app.whenReady().then(() => {
   selection = loadSelection(settingsFile);
   createTray();
   registerOptionPrompt();
+  registerLayoutPanel({
+    rows: currentLayout,
+    apply: (placements) => {
+      setLayout(placements);
+      syncToDisplay(); // the menu only offers options for widgets on the bar
+    },
+  });
   initWidgets({
     roots: [join(root, "widgets"), userWidgetsDir()],
     sdkDir: __dirname,
-    layout: () => config.widgets,
+    defaultLayout: () => config.widgets,
+    layoutFile: join(app.getPath("userData"), "layout.json"),
     optionStore: createOptionStore(join(app.getPath("userData"), "widget-options.json"), safeStorage),
     getWindow: () => win,
   });

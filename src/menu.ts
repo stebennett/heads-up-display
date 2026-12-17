@@ -12,6 +12,7 @@ export interface MenuItem {
 export interface MenuHandlers {
   onAuto: () => void;
   onSelect: (display: DisplayLike) => void;
+  onArrangeWidgets: () => void;
   onOpenWidgets: () => void;
   onReloadWidgets: () => void;
   onQuit: () => void;
@@ -80,6 +81,7 @@ export function buildMenu(
     })),
     ...widgetMenus,
     { type: "separator" },
+    { label: "Arrange widgets…", click: h.onArrangeWidgets },
     { label: "Open widgets folder", click: h.onOpenWidgets },
     { label: "Reload widgets", click: h.onReloadWidgets },
     { type: "separator" },

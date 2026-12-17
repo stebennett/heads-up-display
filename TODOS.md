@@ -54,6 +54,16 @@
 - [x] Unit tests, and checked end to end in the real app with a dummy token
 - [x] Developer guide, design notes and README up to date
 
+## Phase 2e: Layout panel
+
+- [x] **Arrange widgets...** in the menu-bar menu opens a panel with a to-scale preview of the bar
+- [x] Show or hide widgets, reorder them (drag or buttons) and set their widths
+- [x] Layouts over 12 columns, or with nothing showing, cannot be applied
+- [x] Applies at once and is remembered; widgets staying on the bar keep their data
+- [x] **Use defaults** goes back to `heads-up.config.json`
+- [x] Unit tests, and checked end to end in the real app
+- [x] Developer guide, design notes and README up to date
+
 ## Phase 2b: Real data widgets (in progress)
 
 Meetings (`widgets/meetings`):

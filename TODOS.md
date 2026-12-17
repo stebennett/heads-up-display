@@ -50,6 +50,7 @@
 - [x] Each widget with options gets a submenu in the menu-bar menu; small window for entering values
 - [x] Values passed to `main.js`; changing one restarts only that widget's provider
 - [x] Secrets encrypted on disk with `safeStorage`, and never sent to a page or the menu
+- [x] Todoist token set through it
 - [x] Unit tests, and checked end to end in the real app with a dummy token
 - [x] Developer guide, design notes and README up to date
 
@@ -71,6 +72,14 @@ Claude usage (`widgets/claude-usage`):
 - [x] Sessions in progress: counts of working, waiting and idle, with names
 - [x] Clock and system widgets narrowed so all four fit the 12 columns
 - [x] README up to date
+
+Todoist (`widgets/todoist`):
+
+- [x] Widget shows the top tasks (Work / Now, plus any p1) by priority and date, from the Todoist API
+- [x] Unit tests, and layout checked in the real app on the bar with real tasks
+- [x] Room made on the bar: meetings narrowed to 3 columns, System hidden in the config
+- [x] Token setup documented; README up to date
+- [ ] API token added from the menu-bar icon, and the widget checked against the live API
 
 Not started: incidents, sprint, Slack mentions, as plugins using the mechanism above.
 

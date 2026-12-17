@@ -1,0 +1,16 @@
+{
+  "id": "todoist",
+  "name": "Todoist",
+  "version": "1.0.0",
+  "width": 3,
+  "main": "main.js",
+  "refreshSeconds": 60,
+  "options": [
+    {
+      "key": "apiToken",
+      "label": "API token",
+      "type": "secret",
+      "help": "In Todoist, open Settings > Integrations > Developer and copy your API token."
+    }
+  ]
+}

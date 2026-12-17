@@ -45,7 +45,7 @@ code path as the menu, prints where the window landed and quits.
 
 The display is a row of widgets. Each widget is a folder with a `widget.json` manifest, an
 `index.html` (shown in a sandboxed iframe) and an optional `main.js` data provider that runs
-in the main process on a timer and pushes data to the page. Built-ins (`claude-usage`, `clock`, `meetings`, `uptime`) are in
+in the main process on a timer and pushes data to the page. Built-ins (`claude-usage`, `clock`, `meetings`, `todoist`, `uptime`) are in
 `widgets/`; add your own through the menu-bar icon → **Open widgets folder**, then
 **Reload widgets**. Order and hide widgets with `widgets.order` / `widgets.disabled` in
 `heads-up.config.json`.
@@ -58,7 +58,11 @@ The built-in `claude-usage` widget shows how much of your Claude plan limits you
 token counts, plus the sessions in progress, for the account Claude Code is logged in to; see
 [its README](widgets/claude-usage/README.md) for what each number covers.
 
-The four built-ins fill the 12 columns, so hide one to make room for a widget of your own.
+The built-in `todoist` widget shows your top Todoist tasks from the Todoist API. Add your API
+token from the menu-bar icon: **Todoist > Set API token...**. See [its README](widgets/todoist/README.md).
+
+The bar holds 12 columns and the built-ins need 14, so `uptime` (System) is hidden in
+`heads-up.config.json`. Hide another to make room for a widget of your own.
 
 Widgets can add their own options to the menu-bar icon's menu (secrets, text and tick boxes) by
 listing them in `widget.json`. Secrets are stored encrypted. See
@@ -89,6 +93,6 @@ quick start, the manifest and SDK reference, a worked example
 
 Phase 1 (minimal app), 1b (menu-bar screen picker), 2a (widget plugin mechanism) and 2c
 (widget developer docs) complete.
-Phase 2b (real data widgets) is in progress: the meetings and Claude usage widgets are built; the
-meetings widget's Outlook job needs setting up.
+Phase 2b (real data widgets) is in progress: the meetings, Claude usage and Todoist widgets are
+built; the meetings widget's Outlook job and the Todoist token need setting up.
 Next: more data widgets, packaging, launch-at-login. See `TODOS.md`.

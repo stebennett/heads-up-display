@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="hud-widget://sdk/base.css">
+  <script src="hud-widget://sdk/sdk.js"></script>
+  <script src="view.js"></script>
+  <style>
+    header { display: flex; justify-content: space-between; align-items: baseline; white-space: nowrap; }
+    #summary { font-size: 11px; }
+    #empty { font-size: 36px; }
+    ul { list-style: none; margin: 5px 0 0; padding: 0; }
+    li { border-left: 3px solid #444; padding-left: 7px; margin-bottom: 5px; }
+    li.p1 { border-color: var(--bad); }
+    li.p2 { border-color: #ffb340; }
+    li.p3 { border-color: var(--accent); }
+    .text { font-size: 13px; line-height: 16px; overflow: hidden;
+      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .due { color: var(--muted); margin-right: 5px; }
+    .due.today { color: var(--accent); }
+    .due.overdue { color: var(--bad); }
+    #status { font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header><span class="title">Todoist</span><span id="summary" class="muted"></span></header>
+  <div id="empty" class="big"></div>
+  <ul id="rows"></ul>
+  <div id="status" class="error"></div>
+  <script>
+    var data = null;
+    var error = "";
+    function el(id) { return document.getElementById(id); }
+    function span(cls, text) {
+      var s = document.createElement("span");
+      s.className = cls;
+      s.textContent = text;
+      return s;
+    }
+    function row(r) {
+      var li = document.createElement("li");
+      li.className = "p" + r.priority;
+      var text = document.createElement("div");
+      text.className = "text";
+      if (r.due.text) text.append(span("due " + r.due.level, r.due.text));
+      text.append(span("", r.title));
+      li.append(text);
+      return li;
+    }
+    function render() {
+      el("status").textContent = error;
+      if (!data) return;
+      var view = Todoist.buildView(data, Date.now(), 4);
+      var rows = error ? view.rows.slice(0, 3) : view.rows; // an error takes a task's place
+      el("summary").textContent = view.summary;
+      el("empty").textContent = view.empty;
+      el("rows").replaceChildren.apply(el("rows"), rows.map(row));
+    }
+    HUD.onData(function (d, meta) {
+      error = meta.error || "";
+      if (d) data = d; // after a failure, keep showing the last good tasks
+      render();
+    });
+  </script>
+</body>
+</html>

@@ -17,7 +17,7 @@ describe("documented example widgets", () => {
   it("built-in widgets all validate", () => {
     const { widgets, errors } = discoverWidgets([builtins]);
     expect(errors).toEqual([]);
-    expect(widgets.map((w) => w.manifest.id).sort()).toEqual(["claude-usage", "clock", "meetings", "uptime"]);
+    expect(widgets.map((w) => w.manifest.id).sort()).toEqual(["claude-usage", "clock", "meetings", "todoist", "uptime"]);
   });
   it("site-status provider reports up, down and unreachable sites", async () => {
     const server = createServer((req, res) => {

@@ -10,7 +10,8 @@
     main { height: 100%; display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px;
       padding: 10px; box-sizing: border-box; }
     iframe, .card { border: 1px solid #333; border-radius: 8px; width: 100%; height: 100%;
-      box-sizing: border-box; background: #0a0a0a; color-scheme: dark; min-height: 0; }
+      box-sizing: border-box; background: #0a0a0a; min-height: 0; }
+    /* No color-scheme on iframes: if it differs from the widget page's, Chromium paints the page opaque white. */
     .card { padding: 10px 12px; font-size: 13px; color: #ff6b6b; overflow: hidden; }
     .empty { grid-column: 1 / -1; align-self: center; text-align: center; color: #666; font-size: 16px; }
   </style>

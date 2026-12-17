@@ -4,5 +4,5 @@
 - [x] Re-snaps on display add/remove/metrics change
 - [x] `--list-displays` helper to discover Electron ids
 - [x] Placeholder clock page
-- [ ] Verified on the real bar (launches and matches the bar; placement not visually confirmed, needs a look)
+- [x] Verified on the real bar (window bounds 960x220@(2048,1692) on LC1012-23; fixed a 30px menu-bar offset)
 - [x] README up to date

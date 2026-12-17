@@ -20,15 +20,26 @@ function createWindow(bounds: Electron.Rectangle): BrowserWindow {
     resizable: false,
     movable: false,
     minimizable: false,
+    enableLargerThanScreen: true, // stops macOS nudging the window below the menu bar
     fullscreenable: false, // avoid macOS Spaces; we fill the display ourselves
     hasShadow: false,
+    show: false,
     backgroundColor: "#000000",
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   w.setAlwaysOnTop(true, "floating");
   w.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  w.once("ready-to-show", () => {
+    w.setBounds(bounds); // re-apply: macOS may have constrained the initial frame
+    w.show();
+  });
   w.loadFile(join(__dirname, "index.html"));
   w.on("closed", () => { win = null; });
+  w.once("ready-to-show", () => {
+    const b = w.getBounds();
+    const on = screen.getDisplayMatching(b);
+    console.log(`Window ${b.width}x${b.height}@(${b.x},${b.y}) on display "${on.label}" (id=${on.id})`);
+  });
   return w;
 }
 /** Make the window match the bar: create, move or close as the display set changes. */

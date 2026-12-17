@@ -36,3 +36,24 @@ export function pickDisplay<T extends DisplayLike>(
   }
   return undefined;
 }
+/** What the user chose from the menu-bar icon. */
+export type Selection =
+  | { mode: "auto" }
+  | { mode: "display"; id: number; label: string };
+/**
+ * Decide which display the HUD goes on. An explicit choice wins while that screen
+ * is connected (matched by id, then label); otherwise fall back to the config match.
+ */
+export function resolveTarget<T extends DisplayLike>(
+  displays: T[],
+  selection: Selection,
+  match: DisplayMatch,
+): T | undefined {
+  if (selection.mode === "display") {
+    const chosen =
+      displays.find((d) => d.id === selection.id) ??
+      displays.find((d) => !!selection.label && d.label === selection.label);
+    if (chosen) return chosen;
+  }
+  return pickDisplay(displays, match);
+}

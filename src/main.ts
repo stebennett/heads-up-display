@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { loadConfig } from "./config";
 import { resolveTarget, type Selection } from "./display";
 import { openLayoutPanel, registerLayoutPanel } from "./layoutPanel";
+import { opensAtLogin, setOpensAtLogin } from "./loginItem";
 import { buildMenu, buildWidgetMenus } from "./menu";
 import { promptForOption, registerOptionPrompt } from "./optionPrompt";
 import { loadSelection, saveSelection } from "./settings";
@@ -98,11 +99,15 @@ function refreshMenu(current: Electron.Display | undefined): void {
       reloadWidgets();
       syncToDisplay(); // the widgets' own menu entries may have changed
     },
+    onOpenAtLogin: (open) => {
+      setOpensAtLogin(open);
+      syncToDisplay(); // rebuilds the menu, which shows whether it is on
+    },
     onQuit: () => app.quit(),
   }, buildWidgetMenus(widgetOptions(), {
     onEdit: editOption,
     onSet: (id, option, value) => void setOption(id, option, value).catch((e: Error) => console.warn(`Option not saved: ${e.message}`)),
-  }));
+  }), opensAtLogin());
   tray.setContextMenu(Menu.buildFromTemplate(template));
 }
 function createTray(): void {

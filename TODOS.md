@@ -98,5 +98,6 @@ Not started: incidents, sprint, Slack mentions, as plugins using the mechanism a
 - [x] `npm run package` builds a `.dmg` for local testing
 - [x] Packaged app checked: launched through macOS, widgets load with live data, panels work
 - [x] README up to date
-- [ ] App icon (uses Electron's default)
-- [ ] Launch at login
+- [x] App icon
+- [x] **Open at login** in the menu-bar menu, checked by registering and removing the login item in the packaged app
+- [ ] Confirm the installed app opens after a real logout and login

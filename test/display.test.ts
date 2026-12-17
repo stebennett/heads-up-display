@@ -47,7 +47,7 @@ describe("resolveTarget", () => {
   });
 });
 describe("buildMenu", () => {
-  const h = { onAuto: () => {}, onSelect: () => {}, onArrangeWidgets: () => {}, onOpenWidgets: () => {}, onReloadWidgets: () => {}, onQuit: () => {} };
+  const h = { onAuto: () => {}, onSelect: () => {}, onArrangeWidgets: () => {}, onOpenWidgets: () => {}, onReloadWidgets: () => {}, onOpenAtLogin: () => {}, onQuit: () => {} };
   const radios = (items: ReturnType<typeof buildMenu>) => items.filter((i) => i.type === "radio");
   it("lists auto plus every screen, auto checked by default", () => {
     const r = radios(buildMenu([main, second, bar], { mode: "auto" }, bar, h));
@@ -67,5 +67,19 @@ describe("buildMenu", () => {
     const items = buildMenu([main, bar], { mode: "auto" }, bar, { ...h, onSelect: (d) => (picked = d) });
     radios(items).find((i) => i.label?.startsWith("Main"))!.click!();
     expect(picked).toBe(main);
+  });
+  it("ticks Open at login when it is on, and asks for the opposite when clicked", () => {
+    for (const on of [true, false]) {
+      let asked: boolean | undefined;
+      const items = buildMenu([bar], { mode: "auto" }, bar, { ...h, onOpenAtLogin: (open) => (asked = open) }, [], on);
+      const item = items.find((i) => i.label === "Open at login")!;
+      expect(item.checked).toBe(on);
+      item.click!();
+      expect(asked).toBe(!on);
+    }
+  });
+  it("disables Open at login when this copy can't be a login item", () => {
+    const item = buildMenu([bar], { mode: "auto" }, bar, h).find((i) => i.label?.startsWith("Open at login"))!;
+    expect(item.enabled).toBe(false);
   });
 });

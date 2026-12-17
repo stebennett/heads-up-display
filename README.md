@@ -17,7 +17,8 @@ npm run package      # build an installer in out/
 
 `npm run package` builds `out/heads-up-display-<version>-<arch>.dmg` for the kind of Mac it runs on.
 Open it and drag **Heads-up display** to Applications. It has no Dock icon or window of its own:
-look for its icon in the menu bar, and quit it from there.
+look for its icon in the menu bar, and quit it from there. To start it with your Mac, tick
+**Open at login** in the same menu.
 
 - It shares its settings, layout and user widgets with `npm start`. Run one at a time, or two copies
   will sit on the bar.
@@ -107,6 +108,8 @@ quick start, the manifest and SDK reference, a worked example
 - `src/widget-sdk/`: `sdk.js` and `base.css` offered to widgets
 - `src/renderer/index.html`: host page that lays widgets out in a 12-column grid
 - `widgets/`: built-in widgets
+- `src/loginItem.ts`: the **Open at login** setting, which macOS stores
+- `assets/`: the app icon, `icon.svg` and the `icon.icns` made from it by `npm run icon` (needs `rsvg-convert`)
 - `scripts/package.mjs`: builds the installer with `@electron/packager` and macOS's own tools
 - `docs/WIDGETS.md`: widget developer guide; `docs/examples/`: tested example widgets;
   `docs/superpowers/specs/`: design notes
@@ -117,5 +120,5 @@ Phase 1 (minimal app), 1b (menu-bar screen picker), 2a (widget plugin mechanism)
 (widget developer docs) complete.
 Phase 2b (real data widgets) is in progress: the meetings, Claude usage and Todoist widgets are
 built; the meetings widget's Outlook job and the Todoist token need setting up.
-Phase 3: a local installer can be built; launch-at-login is next.
+Phase 3 (packaging) is built: local installer, app icon and **Open at login**.
 Next: more data widgets. See `TODOS.md`.

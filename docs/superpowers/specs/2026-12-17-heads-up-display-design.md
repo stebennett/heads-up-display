@@ -28,6 +28,7 @@ open on it automatically, fill it, and later show key information for the day.
 - Frameless, always-on-top window sized to the display bounds (not native fullscreen), at the `screen-saver` level so it covers the macOS menu bar.
 - If the bar isn't connected, show nothing rather than fall back to a main screen (my call).
 - Menu-bar choice: "Automatic" (config match) or an explicit screen, persisted by id with label as fallback. If the chosen screen disappears, fall back to the bar.
+- Open at login is off by default and stored by macOS, not by the app. It is offered only when the app runs from an Applications folder, so source and installer copies are never registered.
 - Pure logic in `src/display.ts`, `src/menu.ts` and `src/settings.ts`, unit tested.
 
 ## Widget plugins (phase 2a)

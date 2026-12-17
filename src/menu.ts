@@ -15,6 +15,7 @@ export interface MenuHandlers {
   onArrangeWidgets: () => void;
   onOpenWidgets: () => void;
   onReloadWidgets: () => void;
+  onOpenAtLogin: (open: boolean) => void;
   onQuit: () => void;
 }
 export interface WidgetMenuSource {
@@ -59,6 +60,7 @@ export function buildWidgetMenus(widgets: WidgetMenuSource[], h: WidgetMenuHandl
 /**
  * Menu for the menu-bar icon: "Automatic" plus one radio item per connected screen.
  * `widgetMenus` are the entries widgets contribute (see buildWidgetMenus).
+ * `openAtLogin` is undefined when this copy of the app can't be a login item.
  * `current` is the display the HUD is actually on, `selection` is what the user asked for.
  */
 export function buildMenu(
@@ -67,6 +69,7 @@ export function buildMenu(
   current: DisplayLike | undefined,
   h: MenuHandlers,
   widgetMenus: MenuItem[] = [],
+  openAtLogin?: boolean,
 ): MenuItem[] {
   const explicit = selection.mode === "display" && current !== undefined &&
     (current.id === selection.id || current.label === selection.label);
@@ -85,6 +88,9 @@ export function buildMenu(
     { label: "Open widgets folder", click: h.onOpenWidgets },
     { label: "Reload widgets", click: h.onReloadWidgets },
     { type: "separator" },
+    openAtLogin === undefined
+      ? { label: "Open at login (installed app only)", enabled: false }
+      : { label: "Open at login", type: "checkbox", checked: openAtLogin, click: () => h.onOpenAtLogin(!openAtLogin) },
     { label: "Quit Heads-up display", click: h.onQuit },
   ];
 }

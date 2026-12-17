@@ -107,6 +107,7 @@ quick start, the manifest and SDK reference, a worked example
 - `src/widget-sdk/`: `sdk.js` and `base.css` offered to widgets
 - `src/renderer/index.html`: host page that lays widgets out in a 12-column grid
 - `widgets/`: built-in widgets
+- `scripts/package.mjs`: builds the installer with `@electron/packager` and macOS's own tools
 - `docs/WIDGETS.md`: widget developer guide; `docs/examples/`: tested example widgets;
   `docs/superpowers/specs/`: design notes
 

@@ -8,6 +8,7 @@ under the main screens, ready to show key information through the day.
 ```sh
 npm install          # also needs Apple's command line tools: xcode-select --install
 npm start            # build and launch on the bar
+npm run window       # development: build and launch in a floating window, leaving the screens alone
 npm run displays     # list displays as Electron sees them (id, label, bounds)
 npm test             # unit tests
 npm run lint         # lint with Biome
@@ -15,7 +16,13 @@ npm run package      # build an installer in out/
 ```
 If you have [just](https://github.com/casey/just), `just` lists the same jobs: `just build`, `just test`,
 `just lint`, `just check` (lint, type-check and test), `just package` (checks first, then builds the installer),
-and `just release` / `just tag` (see [CI and releases](#ci-and-releases)).
+`just window` (the bar in a floating window, for development) and `just release` / `just tag` (see
+[CI and releases](#ci-and-releases)).
+
+The floating window is the size of the bar in `heads-up.config.json` and can be moved like any window;
+closing it quits. It doesn't move or cover any screen, and is kept apart from the real app: its
+screen choice, widget layout and widget options (API keys included) are held in memory and forgotten
+when it quits, so set keys again from its menu-bar icon each run.
 
 ## Install on this Mac
 
@@ -30,7 +37,7 @@ look for its icon in the menu bar, and quit it from there. To start it with your
   for the screen and layout; package again to pick up other changes.
 - The app is signed only for local use, not notarised, so macOS will block a copy downloaded on
   another Mac. After installing a new build, macOS may ask for access to the Keychain item that
-  protects saved secrets such as the Todoist token.
+  protects saved secrets such as the Todoist token and OpenWeatherMap key.
 
 ## CI and releases
 
@@ -113,6 +120,10 @@ The built-in `claude-usage` widget shows how much of your Claude plan limits you
 token counts, plus the sessions in progress, for the account Claude Code is logged in to; see
 [its README](widgets/claude-usage/README.md) for what each number covers.
 
+The built-in `clock` widget shows the time, the date, sunrise and sunset, and the weather now and in an
+hour with today's range, from OpenWeatherMap. Add your API key and location from the menu-bar icon: **Clock > Set
+OpenWeatherMap API key…** and **Clock > Weather location…**. See [its README](widgets/clock/README.md).
+
 The built-in `todoist` widget shows your top Todoist tasks from the Todoist API. Add your API
 token from the menu-bar icon: **Todoist > Set API token...**. See [its README](widgets/todoist/README.md).
 
@@ -157,7 +168,7 @@ quick start, the manifest and SDK reference, a worked example
 
 Phase 1 (minimal app), 1b (menu-bar screen picker), 2a (widget plugin mechanism) and 2c
 (widget developer docs) complete.
-Phase 2b (real data widgets) is in progress: the meetings, Claude usage and Todoist widgets are
-built; the Todoist token needs setting up.
+Phase 2b (real data widgets) is in progress: the meetings, Claude usage, Todoist and clock weather
+widgets are built; the Todoist token and OpenWeatherMap key need setting up.
 Phase 3 (packaging) is built: local installer, app icon and **Open at login**.
 Next: more data widgets. See `TODOS.md`.

@@ -5,7 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 import { buildWidgetMenus } from "../src/menu";
 import { parseManifest } from "../src/widgets/manifest";
 import { parseOptions, type WidgetOption } from "../src/widgets/options";
-import { createOptionStore } from "../src/widgets/optionStore";
+import { createOptionStore, noCipher } from "../src/widgets/optionStore";
+import { fileStorage, memoryStorage } from "../src/widgets/storage";
 
 const token: WidgetOption = { key: "apiToken", label: "API token", type: "secret" };
 const city: WidgetOption = { key: "city", label: "City", type: "text", default: "London" };
@@ -63,16 +64,16 @@ describe("option store", () => {
   const newFile = () => join(mkdtempSync(join(tmpdir(), "hud-options-")), "nested", "options.json");
 
   it("gives defaults, and no secret, until something is set", async () => {
-    expect(await createOptionStore(newFile(), cipher).values("w", [token, city, loud])).toEqual({ city: "London", loud: false });
+    expect(await createOptionStore(fileStorage(newFile()), cipher).values("w", [token, city, loud])).toEqual({ city: "London", loud: false });
   });
 
   it("remembers values per widget and can forget them", async () => {
     const file = newFile();
-    const store = createOptionStore(file, cipher);
+    const store = createOptionStore(fileStorage(file), cipher);
     await store.set("w", token, "abc123");
     await store.set("w", city, "Leeds");
     await store.set("w", loud, true);
-    const reopened = createOptionStore(file, cipher);
+    const reopened = createOptionStore(fileStorage(file), cipher);
     expect(await reopened.values("w", [token, city, loud])).toEqual({ apiToken: "abc123", city: "Leeds", loud: true });
     expect(await reopened.values("other", [token, city])).toEqual({ city: "London" });
     await reopened.set("w", token, undefined);
@@ -82,7 +83,7 @@ describe("option store", () => {
 
   it("keeps choices as a list, tells none from not chosen, and ignores a damaged list", async () => {
     const file = newFile();
-    const store = createOptionStore(file, cipher);
+    const store = createOptionStore(fileStorage(file), cipher);
     expect(await store.values("w", [feeds])).toEqual({});
     await store.set("w", feeds, ["a", "b"]);
     expect(await store.values("w", [feeds])).toEqual({ feeds: ["a", "b"] });
@@ -93,7 +94,7 @@ describe("option store", () => {
   });
 
   it("tells the menu that a secret is set, without revealing it", async () => {
-    const store = createOptionStore(newFile(), cipher);
+    const store = createOptionStore(fileStorage(newFile()), cipher);
     expect(store.summary("w", [token, city])).toEqual({ city: "London" });
     await store.set("w", token, "abc123");
     expect(store.summary("w", [token, city])).toEqual({ apiToken: true, city: "London" });
@@ -101,21 +102,34 @@ describe("option store", () => {
 
   it("never writes a secret as plain text, and keeps the file private", async () => {
     const file = newFile();
-    await createOptionStore(file, cipher).set("w", token, "abc123");
+    await createOptionStore(fileStorage(file), cipher).set("w", token, "abc123");
     expect(readFileSync(file, "utf8")).not.toContain("abc123");
     expect(statSync(file).mode & 0o777).toBe(0o600);
   });
 
   it("refuses to save a secret it cannot encrypt", async () => {
     const file = newFile();
-    const store = createOptionStore(file, { ...cipher, isAsyncEncryptionAvailable: async () => false });
+    const store = createOptionStore(fileStorage(file), { ...cipher, isAsyncEncryptionAvailable: async () => false });
     await expect(store.set("w", token, "abc123")).rejects.toThrow("not saved");
     expect(await store.values("w", [token])).toEqual({});
   });
 
+  it("can be kept in memory, apart from the saved options and off the disk", async () => {
+    const file = newFile();
+    await createOptionStore(fileStorage(file), cipher).set("w", city, "Leeds");
+    const memory = createOptionStore(memoryStorage(), noCipher);
+    expect(await memory.values("w", [token, city])).toEqual({ city: "London" });
+    await memory.set("w", token, "abc123");
+    await memory.set("w", city, "York");
+    expect(await memory.values("w", [token, city])).toEqual({ apiToken: "abc123", city: "York" });
+    expect(memory.summary("w", [token])).toEqual({ apiToken: true });
+    expect(await createOptionStore(fileStorage(file), cipher).values("w", [token, city])).toEqual({ city: "Leeds" });
+    expect(await createOptionStore(memoryStorage(), noCipher).values("w", [city])).toEqual({ city: "London" });
+  });
+
   it("treats a corrupt file, an undecryptable secret or a wrong type as not set", async () => {
     const file = newFile();
-    const store = createOptionStore(file, { ...cipher, decryptStringAsync: async () => { throw new Error("no key"); } });
+    const store = createOptionStore(fileStorage(file), { ...cipher, decryptStringAsync: async () => { throw new Error("no key"); } });
     await store.set("w", token, "abc123");
     expect(await store.values("w", [token])).toEqual({});
     writeFileSync(file, JSON.stringify({ w: { city: 5, loud: "yes", apiToken: "plain" } }));

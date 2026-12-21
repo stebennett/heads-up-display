@@ -158,8 +158,7 @@ HUD.onData(function (data, meta) {
 - If an update already exists when you register (the page loaded after the first run), the callback
   is called straight away with the latest one, so you never miss the first value.
 - You can register more than one callback.
-- A widget **without** `main.js` never receives data and does not need the SDK (the built-in
-  clock is like this).
+- A widget **without** `main.js` never receives data and does not need the SDK.
 - After a failure the previous data is *not* re-sent; keep showing the last good value if that is
   what you want, and show `meta.error` alongside it.
 

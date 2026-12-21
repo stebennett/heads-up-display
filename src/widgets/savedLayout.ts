@@ -1,7 +1,6 @@
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
 import { arrangeWidgets, type WidgetLayoutConfig } from "./layout";
 import type { LoadedWidget } from "./loader";
+import type { Storage } from "./storage";
 
 export const COLUMNS = 12;
 
@@ -43,9 +42,9 @@ export function validatePlacements(raw: unknown): Placement[] {
 }
 
 /** The saved layout, or undefined if there is none or it can't be used. */
-export function loadLayout(file: string): SavedLayout | undefined {
+export function loadLayout(storage: Storage): SavedLayout | undefined {
   try {
-    const raw = JSON.parse(readFileSync(file, "utf8")) as Partial<SavedLayout>;
+    const raw = JSON.parse(storage.read() ?? "null") as Partial<SavedLayout>;
     const hidden = Array.isArray(raw.hidden) ? raw.hidden.filter((id) => typeof id === "string") : [];
     return { shown: validatePlacements(raw.shown), hidden };
   } catch {
@@ -54,14 +53,8 @@ export function loadLayout(file: string): SavedLayout | undefined {
 }
 
 /** Save a layout; `undefined` removes it, going back to heads-up.config.json. */
-export function saveLayout(file: string, layout: SavedLayout | undefined): void {
-  if (!layout) {
-    rmSync(file, { force: true });
-    return;
-  }
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(`${file}.tmp`, JSON.stringify(layout, null, 2));
-  renameSync(`${file}.tmp`, file);
+export function saveLayout(storage: Storage, layout: SavedLayout | undefined): void {
+  storage.write(layout && JSON.stringify(layout, null, 2));
 }
 
 /**

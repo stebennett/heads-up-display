@@ -21,6 +21,9 @@ tag:
     sh scripts/tag-release.sh
 start:
     npm start
+# Development only: run the bar in a floating window, leaving the screens alone
+window:
+    npm run window
 displays:
     npm run displays
 clean:

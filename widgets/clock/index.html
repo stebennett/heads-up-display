@@ -3,20 +3,92 @@
 <head>
   <meta charset="utf-8">
   <link rel="stylesheet" href="hud-widget://sdk/base.css">
-  <style>.big { font-size: 44px; }</style>
+  <script src="hud-widget://sdk/sdk.js"></script>
+  <script src="view.js"></script>
+  <style>
+    body { display: flex; flex-direction: column; text-align: center; }
+    #sun { display: flex; justify-content: center; align-items: center; gap: 3px; height: 15px; margin-bottom: 3px;
+      font-size: 12px; font-variant-numeric: tabular-nums; }
+    #sun svg { width: 15px; height: 15px; margin: 0; stroke-width: 2.6; }
+    #sun .set { margin-left: 9px; }
+    #time { font-size: 46px; line-height: 1; }
+    #date { font-size: 15px; margin-top: 3px; white-space: nowrap; }
+    #weather { margin-top: 7px; display: grid; grid-template-columns: 1fr 1fr; row-gap: 2px; }
+    .label { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    svg { width: 34px; height: 34px; margin: 2px auto 0; display: block; fill: none; stroke: currentColor;
+      stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    /* The cloud is filled so it hides the sun or moon behind it. */
+    .cloud { fill: #0a0a0a; }
+    .sun, .bolt { stroke: #ffc24d; }
+    .moon { stroke: #c9d3ff; }
+    .wet { stroke: var(--accent); }
+    .flake { fill: #fff; stroke: none; }
+    .temp { font-size: 20px; font-weight: 300; font-variant-numeric: tabular-nums; }
+    #range { grid-column: 1 / -1; font-size: 12px; margin-top: 4px; }
+    #status { font-size: 11px; line-height: 14px; margin-top: 10px; }
+  </style>
 </head>
 <body>
-  <div class="title">Clock</div>
+  <div id="sun" class="muted"></div>
   <div id="time" class="big"></div>
   <div id="date" class="muted"></div>
+  <div id="weather" hidden></div>
+  <div id="status" class="muted"></div>
   <script>
+    function el(id) { return document.getElementById(id); }
+    function div(cls, text) {
+      var d = document.createElement("div");
+      d.className = cls;
+      d.textContent = text;
+      return d;
+    }
     function tick() {
       var n = new Date();
-      document.getElementById("time").textContent =
-        n.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-      document.getElementById("date").textContent =
-        n.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+      el("time").textContent = n.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+      el("date").textContent = ClockView.shortDate(n);
     }
+    function showSun(data) {
+      var sun = ClockView.buildSun(data.sun);
+      if (!sun) return;
+      var parts = [];
+      [["sunrise", "rise", "Sunrise"], ["sunset", "set", "Sunset"]].forEach(function (p) {
+        var icon = div("icon " + p[1], "");
+        icon.title = p[2];
+        icon.innerHTML = ClockView.iconSvg(p[0]); // markup from view.js only
+        parts.push(icon, div("", sun[p[1]]));
+      });
+      el("sun").replaceChildren.apply(el("sun"), parts);
+    }
+    function showWeather(data) {
+      showSun(data);
+      var view = ClockView.buildWeather(data);
+      var cells = [];
+      view.slots.forEach(function (s) { cells.push(div("label", s.label)); });
+      view.slots.forEach(function (s) {
+        var icon = div("icon", "");
+        icon.title = s.title;
+        icon.innerHTML = ClockView.iconSvg(s.icon); // markup from view.js only, never from the API
+        cells.push(icon);
+      });
+      view.slots.forEach(function (s) { cells.push(div("temp", s.temp)); });
+      cells.push(div("muted", view.range));
+      cells[cells.length - 1].id = "range";
+      el("weather").replaceChildren.apply(el("weather"), cells);
+      el("weather").hidden = false;
+    }
+    var goodAt = 0;
+    HUD.onData(function (d, meta) {
+      if (d) {
+        showWeather(d);
+        goodAt = meta.at;
+      }
+      // After a failure, keep showing the last good weather for up to an hour, then explain.
+      if (meta.error && meta.at - goodAt > 3600 * 1000) {
+        el("weather").hidden = true;
+        el("sun").replaceChildren();
+      }
+      el("status").textContent = meta.error && el("weather").hidden ? meta.error : "";
+    });
     tick();
     setInterval(tick, 1000);
   </script>

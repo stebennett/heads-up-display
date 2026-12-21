@@ -38,6 +38,10 @@ GitHub Actions runs lint, type-check and tests on Ubuntu, and builds the DMG on 
 request and every push to `main` (`.github/workflows/ci.yml`). Each run keeps the DMG as a `dmg` artifact
 for 14 days.
 
+`main` is protected: changes go in through pull requests, which merge once Lint, Test and Build pass
+on a branch that is up to date with `main` and every review conversation is resolved. No approval is needed.
+Nobody can force-push or delete `main`, admins included.
+
 To release, in two steps, from an up-to-date `main` with no uncommitted changes:
 
 ```sh

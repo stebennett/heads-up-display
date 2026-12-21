@@ -1,7 +1,8 @@
 # Clock
 
 The time, the date (`Mon 21 Dec`) and the weather: an icon and temperature for **Now** and for
-**+1hr**, and today's low and high, all in °C.
+**+1hr**, and today's low and high, all in °C. A small line above the time gives today's sunrise and
+sunset at the location.
 
 ## Setting up the weather
 
@@ -27,6 +28,7 @@ as typed. It then calls, with `units=metric`:
 |---|---|---|
 | Now | `/data/4.0/onecall/current` | `data[0].temp`, `data[0].weather[0]` |
 | +1hr | `/data/4.0/onecall/timeline/1h` | the record whose `dt` is nearest now + 1 hour |
+| Sunrise, sunset | `/data/4.0/onecall/current` | `data[0].sunrise`, `data[0].sunset` (UTC), shown in the location's time with `timezone_offset`; a dash in polar day or night, when they are absent |
 | Low – high | `/data/4.0/onecall/timeline/1day` | today's record (by the location's `timezone_offset`): `temp.min`, `temp.max` |
 
 That is 3 calls a run, about 430 a day. After a failed run the last good weather stays on screen for up

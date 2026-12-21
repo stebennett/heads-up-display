@@ -1,4 +1,4 @@
-// Fetches the weather now, in an hour and today's range from OpenWeatherMap's One Call API 4.0.
+// Fetches the weather now, in an hour, today's range and sunrise and sunset from OpenWeatherMap's One Call API 4.0.
 // The API key and location are options set from the menu-bar icon; the key is only sent to
 // OpenWeatherMap. Temperatures are asked for in Celsius (units=metric).
 const API = "https://api.openweathermap.org";
@@ -64,12 +64,15 @@ module.exports = {
     const now = current.data?.[0];
     if (!now || !hourly.data?.length || !daily.data?.length) throw new Error("OpenWeatherMap sent no forecast");
     const next = closest(hourly.data, now.dt + HOUR);
-    const day = today(daily.data, now.dt, current.timezone_offset ?? 0);
+    const offset = current.timezone_offset ?? 0;
+    const day = today(daily.data, now.dt, offset);
     return {
       now: { temp: now.temp, ...condition(now) },
       next: { temp: next.temp, ...condition(next) },
       low: day.temp.min,
       high: day.temp.max,
+      // UTC times; absent in polar day or night. The offset shows them in the location's own time.
+      sun: { rise: now.sunrise, set: now.sunset, offset },
     };
   },
 };

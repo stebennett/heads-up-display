@@ -120,8 +120,8 @@ The built-in `claude-usage` widget shows how much of your Claude plan limits you
 token counts, plus the sessions in progress, for the account Claude Code is logged in to; see
 [its README](widgets/claude-usage/README.md) for what each number covers.
 
-The built-in `clock` widget shows the time, the date and the weather now and in an hour, with today's
-range, from OpenWeatherMap. Add your API key and location from the menu-bar icon: **Clock > Set
+The built-in `clock` widget shows the time, the date, sunrise and sunset, and the weather now and in an
+hour with today's range, from OpenWeatherMap. Add your API key and location from the menu-bar icon: **Clock > Set
 OpenWeatherMap API key…** and **Clock > Weather location…**. See [its README](widgets/clock/README.md).
 
 The built-in `todoist` widget shows your top Todoist tasks from the Todoist API. Add your API

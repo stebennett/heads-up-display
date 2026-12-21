@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const dir = join(__dirname, "..", "widgets", "clock");
 const load = createRequire(import.meta.url);
-const { iconKey, iconSvg, degrees, shortDate, buildWeather, ICONS } = load(join(dir, "view.js"));
+const { iconKey, iconSvg, degrees, shortDate, buildWeather, buildSun, localTime, ICONS } = load(join(dir, "view.js"));
 
 const NOW = 1_782_043_200; // a UTC timestamp; the location below is 1 hour ahead
 const weather = (id: number, icon = "01d") => [{ id, main: "", description: `cond ${id}`, icon }];
@@ -12,7 +12,10 @@ const weather = (id: number, icon = "01d") => [{ id, main: "", description: `con
 function responses(path: string) {
   if (path.endsWith("/geo/1.0/direct")) return [{ name: "Berlin", lat: 52.52, lon: 13.4, country: "DE" }];
   if (path.endsWith("/onecall/current")) {
-    return { timezone_offset: 3600, data: [{ dt: NOW, temp: 6.6, weather: weather(500, "10d") }] };
+    return {
+      timezone_offset: 3600,
+      data: [{ dt: NOW, sunrise: NOW - 10_000, sunset: NOW + 20_000, temp: 6.6, weather: weather(500, "10d") }],
+    };
   }
   if (path.endsWith("/timeline/1h")) {
     return {
@@ -68,6 +71,7 @@ describe("clock weather provider", () => {
       next: { temp: 8, id: 801, main: "", description: "cond 801", night: true }, // the hour nearest now + 1h
       low: -0.4, // today by the location's calendar, not yesterday's record
       high: 9.5,
+      sun: { rise: NOW - 10_000, set: NOW + 20_000, offset: 3600 },
     });
   });
 
@@ -130,6 +134,22 @@ describe("clock view", () => {
     expect([degrees(6.6), degrees(-0.4), degrees(-2.5), degrees(12)]).toEqual(["7°", "0°", "-2°", "12°"]);
     expect(shortDate(new Date(2026, 11, 21, 9))).toBe("Mon 21 Dec");
     expect(shortDate(new Date(2027, 0, 3))).toBe("Sun 3 Jan");
+  });
+
+  it("shows sunrise and sunset in the location's own time, with a dash in polar day or night", () => {
+    const rise = Date.UTC(2026, 11, 21, 7, 58) / 1000;
+    const set = Date.UTC(2026, 11, 21, 15, 54) / 1000;
+    expect(buildSun({ rise, set, offset: 0 })).toEqual({ rise: "07:58", set: "15:54" });
+    expect(buildSun({ rise, set, offset: -5 * 3600 })).toEqual({ rise: "02:58", set: "10:54" });
+    expect(buildSun({ rise, set, offset: 5.5 * 3600 })).toEqual({ rise: "13:28", set: "21:24" });
+    expect(buildSun({ offset: 3600 })).toEqual({ rise: "–", set: "–" });
+    expect(buildSun(undefined)).toBeNull();
+    expect(localTime(Date.UTC(2026, 11, 21, 23, 30) / 1000, 3600)).toBe("00:30");
+  });
+
+  it("has drawings for sunrise and sunset", () => {
+    expect(iconSvg("sunrise")).toContain("M16 15V4");
+    expect(iconSvg("sunset")).toContain("M16 4v11");
   });
 
   it("builds the Now and +1hr slots and today's range", () => {

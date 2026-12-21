@@ -41,6 +41,9 @@
     thunder: HIGH_CLOUD + '<path class="bolt" d="M17 20l-4 5h5l-4 6"/>',
     fog: HIGH_CLOUD + '<path d="M6 23h20M8 27h16M11 31h10"/>',
     wind: '<path d="M3 11h17a3.5 3.5 0 1 0-3.5-3.5M3 17h23a3.5 3.5 0 1 1-3.5 3.5M3 23h12"/>',
+    // Half a sun on the horizon, with an arrow for rising or setting.
+    sunrise: '<path class="sun" d="M9 26a7 7 0 0 1 14 0M4.5 19.5l2.5 1.5M27.5 19.5l-2.5 1.5"/><path d="M3 26h26"/><path class="sun" d="M16 15V4M11.5 8.5L16 4l4.5 4.5"/>',
+    sunset: '<path class="sun" d="M9 26a7 7 0 0 1 14 0M4.5 19.5l2.5 1.5M27.5 19.5l-2.5 1.5"/><path d="M3 26h26"/><path class="sun" d="M16 4v11M11.5 10.5L16 15l4.5-4.5"/>',
   };
 
   function iconSvg(key) {
@@ -51,6 +54,19 @@
   function degrees(t) {
     var n = Math.round(t);
     return (n === 0 ? 0 : n) + "°";
+  }
+
+  /** A UTC time as "07:58" in the location's own time, or a dash when there is none (polar day or night). */
+  function localTime(t, offset) {
+    if (typeof t !== "number") return "–";
+    var d = new Date((t + (offset || 0)) * 1000);
+    return String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0");
+  }
+
+  /** Sunrise and sunset to show above the time, or null until the weather has been fetched. */
+  function buildSun(sun) {
+    if (!sun) return null;
+    return { rise: localTime(sun.rise, sun.offset), set: localTime(sun.set, sun.offset) };
   }
 
   /** "Mon 21 Dec": short enough to sit on one line under the time. */
@@ -68,7 +84,7 @@
     };
   }
 
-  var api = { iconKey: iconKey, iconSvg: iconSvg, degrees: degrees, shortDate: shortDate, buildWeather: buildWeather, ICONS: ICONS };
+  var api = { iconKey: iconKey, iconSvg: iconSvg, degrees: degrees, shortDate: shortDate, buildWeather: buildWeather, buildSun: buildSun, localTime: localTime, ICONS: ICONS };
   if (typeof module !== "undefined") module.exports = api;
   else root.ClockView = api;
 })(this);

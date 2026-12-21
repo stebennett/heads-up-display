@@ -20,6 +20,8 @@ let win: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let selection: Selection = { mode: "auto" };
 let settingsFile = "";
+/** `--windowed`: for development, show the bar in an ordinary window and leave the screens alone. */
+const windowed = process.argv.includes("--windowed");
 function listDisplays(): void {
   for (const d of screen.getAllDisplays()) {
     const { x, y, width, height } = d.bounds;
@@ -62,6 +64,28 @@ function createWindow(bounds: Electron.Rectangle): BrowserWindow {
     const on = screen.getDisplayMatching(b);
     console.log(`Window ${b.width}x${b.height}@(${b.x},${b.y}) on display "${on.label}" (id=${on.id})`);
   });
+  return w;
+}
+/** A movable window the size of the bar, in the middle of the main screen. */
+function createFloatingWindow(): BrowserWindow {
+  const { width, height } = config.display;
+  const w = new BrowserWindow({
+    width,
+    height,
+    useContentSize: true,
+    resizable: false,
+    fullscreenable: false,
+    backgroundColor: "#000000",
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      preload: join(__dirname, "preload.js"),
+    },
+  });
+  w.loadFile(join(__dirname, "index.html"));
+  if (process.env.HUD_DEVTOOLS) w.webContents.openDevTools({ mode: "detach" });
+  w.on("closed", () => app.quit());
   return w;
 }
 function setSelection(next: Selection): void {
@@ -118,6 +142,11 @@ function createTray(): void {
 }
 /** Make the window match the chosen display: create, move or close as things change. */
 function syncToDisplay(): void {
+  if (windowed) {
+    refreshMenu(undefined);
+    win ??= createFloatingWindow();
+    return;
+  }
   const target = resolveTarget(screen.getAllDisplays(), selection, config.display);
   refreshMenu(target);
   if (!target) {
@@ -134,8 +163,11 @@ app.whenReady().then(() => {
     app.quit();
     return;
   }
-  app.dock?.hide();
-  settingsFile = join(app.getPath("userData"), "settings.json");
+  if (!windowed) app.dock?.hide();
+  // A floating window keeps its screen choice to itself, so the real bar's stays as it is.
+  settingsFile = windowed
+    ? join(app.getPath("temp"), "hud-windowed-settings.json")
+    : join(app.getPath("userData"), "settings.json");
   selection = loadSelection(settingsFile);
   createTray();
   registerOptionPrompt();

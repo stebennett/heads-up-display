@@ -8,6 +8,7 @@ under the main screens, ready to show key information through the day.
 ```sh
 npm install          # also needs Apple's command line tools: xcode-select --install
 npm start            # build and launch on the bar
+npm run window       # development: build and launch in a floating window, leaving the screens alone
 npm run displays     # list displays as Electron sees them (id, label, bounds)
 npm test             # unit tests
 npm run lint         # lint with Biome
@@ -15,7 +16,12 @@ npm run package      # build an installer in out/
 ```
 If you have [just](https://github.com/casey/just), `just` lists the same jobs: `just build`, `just test`,
 `just lint`, `just check` (lint, type-check and test), `just package` (checks first, then builds the installer),
-and `just release` / `just tag` (see [CI and releases](#ci-and-releases)).
+`just window` (the bar in a floating window, for development) and `just release` / `just tag` (see
+[CI and releases](#ci-and-releases)).
+
+The floating window is the size of the bar in `heads-up.config.json` and can be moved like any window;
+closing it quits. It doesn't move or cover any screen, and its screen choice in the menu isn't saved.
+Widget options and layout are shared with the real app.
 
 ## Install on this Mac
 

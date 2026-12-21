@@ -6,6 +6,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json && cp src/renderer/*.html src/assets/*.png src/widget-sdk/* dist/ && sh scripts/build-calendar-helper.sh",
     "start": "npm run build && electron .",
+    "window": "npm run build && electron . --windowed",
     "displays": "npm run build && electron . --list-displays",
     "icon": "sh scripts/icon.sh",
     "package": "npm run build && node scripts/package.mjs",

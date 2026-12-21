@@ -108,6 +108,7 @@ Clock weather (`widgets/clock`):
 - [x] API key (secret) and location (place name or lat,lon) options in the menu-bar menu
 - [x] Unit tests; every icon and the setup message checked at the real widget size; checked in the real app
 - [x] Widget README, developer guide and README up to date
+- [x] `just window` runs the bar in a floating window for development, leaving the screens alone
 - [ ] API key added from the menu-bar icon, and the widget checked against the live API
 
 Not started: incidents, sprint, Slack mentions, as plugins using the mechanism above.

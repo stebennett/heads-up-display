@@ -22,9 +22,12 @@ async function buildApp() {
     icon: join(root, "assets", "icon.icns"),
     appBundleId: "local.heads-up-display",
     appCategoryType: "public.app-category.productivity",
-    asar: true,
+    asar: { unpack: "**/widgets/mac-calendar/bin/*" }, // macOS can't run a program from inside the archive
     ignore: (path) => path !== "" && !SHIPPED.includes(path.split("/")[1]),
-    extendInfo: { LSUIElement: true }, // menu-bar app: no Dock icon
+    extendInfo: {
+      LSUIElement: true, // menu-bar app: no Dock icon
+      NSCalendarsFullAccessUsageDescription: "The Mac Calendar widget shows your upcoming events. It never changes them.",
+    },
   });
   const app = join(dir, `${NAME}.app`);
   run("codesign", ["--force", "--deep", "--sign", "-", app]); // ad-hoc: Apple silicon won't run unsigned apps

@@ -173,7 +173,7 @@ different `source`.
 
 ```js
 module.exports = {
-  async fetch({ widgetId, dir, options }) {
+  async fetch({ widgetId, dir, options, setChoices }) {
     return { hello: "world" };
   },
 };
@@ -181,7 +181,7 @@ module.exports = {
 
 | | |
 |---|---|
-| Argument | `{ widgetId, dir, options }`: your id, the absolute path of your widget folder, and the current values of your [options](#options-in-the-menu-bar-menu) (`{}` if you have none). |
+| Argument | `{ widgetId, dir, options, setChoices }`: your id, the absolute path of your widget folder, and the current values of your [options](#options-in-the-menu-bar-menu) (`{}` if you have none), and a function that supplies the entries of a `choices` option. |
 | Return | Anything plain: objects, arrays, strings, numbers, booleans, `null`. No functions or class instances. Sync or `async`. |
 | Throw / reject | Sent to the page as `meta.error` (the message). The schedule continues. |
 | Runs | Once at start-up (and after **Reload widgets**), then every `refreshSeconds`. |
@@ -231,14 +231,28 @@ async fetch({ options }) {
 | `secret` | **Set ...**, then **Change ...** and **Remove ...**. Opens a small window with a hidden field. | Text. Missing until set, so check for it. |
 | `text` | The label and current value. Opens a small window; saving it empty goes back to the default. | Text (`default`, or `""`) |
 | `toggle` | A tick box | `true` or `false` (`default`, or `false`) |
+| `choices` | A submenu of tick boxes, with **All** at the top. Your `main.js` supplies the entries. | List of the ticked values. Missing until the user chooses, which means all. |
 
 | Field | Required | Rules |
 |---|---|---|
 | `key` | yes | Letters and digits, starting with a lowercase letter. Unique within the widget. |
 | `label` | yes | Shown in the menu and the window. |
-| `type` | yes | `secret`, `text` or `toggle`. |
+| `type` | yes | `secret`, `text`, `toggle` or `choices`. |
 | `help` | no | A sentence shown in the window, such as where to find a token. |
-| `default` | no | Text for `text`, `true`/`false` for `toggle`. Not allowed for `secret`. |
+| `default` | no | Text for `text`, `true`/`false` for `toggle`. Not allowed for `secret` or `choices`. |
+
+For a `choices` option, call `setChoices` from `fetch` with what there is to choose from. Entries with
+the same `group` are listed together:
+
+```js
+async fetch({ options, setChoices }) {
+  const feeds = await listFeeds();
+  setChoices("feeds", feeds.map((f) => ({ value: f.id, label: f.name, group: f.account })));
+  const chosen = feeds.filter((f) => !options.feeds || options.feeds.includes(f.id));
+}
+```
+
+Call it on every run; the menu is rebuilt only when the entries change.
 
 When the user changes an option, your provider restarts and runs at once, so the widget updates
 straight away. Other widgets are not touched.

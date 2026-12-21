@@ -1,5 +1,5 @@
 import type { DisplayLike, Selection } from "./display";
-import type { OptionValue, OptionValues, WidgetOption } from "./widgets/options";
+import { isStringList, type Choice, type OptionValue, type OptionValues, type WidgetOption } from "./widgets/options";
 /** Minimal menu item shape; structurally compatible with Electron's MenuItemConstructorOptions. */
 export interface MenuItem {
   label?: string;
@@ -23,6 +23,8 @@ export interface WidgetMenuSource {
   name: string;
   options: WidgetOption[];
   values: OptionValues;
+  /** Entries for `choices` options, by option key, once the widget has supplied them. */
+  choices?: Record<string, Choice[]>;
 }
 
 export interface WidgetMenuHandlers {
@@ -32,12 +34,34 @@ export interface WidgetMenuHandlers {
   onSet: (widgetId: string, option: WidgetOption, value: OptionValue | undefined) => void;
 }
 
+/** "All" plus a tick box per entry, with group names as headings. Not having chosen means all. */
+function choiceItems(choices: Choice[], chosen: string[] | undefined, set: (value: string[] | undefined) => void): MenuItem[] {
+  if (!choices.length) return [{ label: "Nothing to choose from yet", enabled: false }];
+  const ticked = chosen ?? choices.map((c) => c.value);
+  const toggle = (value: string) => set(ticked.includes(value) ? ticked.filter((v) => v !== value) : [...ticked, value]);
+  const groups = [...new Set(choices.map((c) => c.group))];
+  return [
+    { label: "All", type: "checkbox", checked: chosen === undefined, click: () => set(undefined) },
+    ...groups.flatMap((group): MenuItem[] => [
+      { type: "separator" },
+      ...(group ? [{ label: group, enabled: false }] : []),
+      ...choices.filter((c) => c.group === group).map((c): MenuItem => ({
+        label: c.label, type: "checkbox", checked: ticked.includes(c.value), click: () => toggle(c.value),
+      })),
+    ]),
+  ];
+}
+
 function optionItems(w: WidgetMenuSource, option: WidgetOption, h: WidgetMenuHandlers): MenuItem[] {
   const value = w.values[option.key];
   const edit = () => h.onEdit(w.id, option);
   switch (option.type) {
     case "toggle":
       return [{ label: option.label, type: "checkbox", checked: value === true, click: () => h.onSet(w.id, option, !value) }];
+    case "choices": {
+      const set = (chosen: string[] | undefined) => h.onSet(w.id, option, chosen);
+      return [{ label: option.label, submenu: choiceItems(w.choices?.[option.key] ?? [], isStringList(value) ? value : undefined, set) }];
+    }
     case "text":
       return [{ label: `${option.label}${value ? `: ${value}` : ""}…`, click: edit }];
     case "secret":

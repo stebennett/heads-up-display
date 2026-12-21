@@ -1,1 +1,17 @@
-{ "id": "meetings", "name": "Meetings", "version": "1.0.0", "width": 3, "main": "main.js", "refreshSeconds": 15 }
+{
+  "id": "meetings",
+  "name": "Meetings",
+  "version": "1.0.0",
+  "width": 3,
+  "main": "main.js",
+  "refreshSeconds": 15,
+  "options": [
+    {
+      "key": "file",
+      "label": "Calendar file",
+      "type": "text",
+      "default": "",
+      "help": "Full path to the calendar JSON file, for example in your OneDrive folder. Leave empty to use the app's data folder."
+    }
+  ]
+}

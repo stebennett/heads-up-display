@@ -40,8 +40,20 @@ describe("meetings provider", () => {
     const { meetings } = await provider.fetch();
     expect(meetings.map((m: { subject: string }) => m.subject)).toEqual(["yes"]);
   });
+  it("reads the file named in the Calendar file option, ahead of the environment", async () => {
+    const other = join(mkdtempSync(join(tmpdir(), "hud-meetings-")), "onedrive.json");
+    writeFileSync(file, JSON.stringify([event("env")]));
+    writeFileSync(other, JSON.stringify([event("option")]));
+    const { meetings } = await provider.fetch({ options: { file: ` ${other} ` } });
+    expect(meetings.map((m: { subject: string }) => m.subject)).toEqual(["option"]);
+    const blank = await provider.fetch({ options: { file: "" } });
+    expect(blank.meetings.map((m: { subject: string }) => m.subject)).toEqual(["env"]);
+  });
+  it("expands ~ in the Calendar file option", async () => {
+    await expect(provider.fetch({ options: { file: "~/no-such-folder/calendar.json" } })).rejects.toThrow("No calendar file yet");
+  });
   it("explains a missing or broken feed", async () => {
-    await expect(provider.fetch()).rejects.toThrow("No calendar data yet");
+    await expect(provider.fetch()).rejects.toThrow("No calendar file yet");
     writeFileSync(file, "[{");
     await expect(provider.fetch()).rejects.toThrow("not valid JSON");
     writeFileSync(file, "{}");

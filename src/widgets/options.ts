@@ -2,11 +2,21 @@
 export type WidgetOption =
   | { key: string; label: string; help?: string; type: "secret" }
   | { key: string; label: string; help?: string; type: "text"; default: string }
-  | { key: string; label: string; help?: string; type: "toggle"; default: boolean };
+  | { key: string; label: string; help?: string; type: "toggle"; default: boolean }
+  | { key: string; label: string; help?: string; type: "choices" };
 
-export type OptionValue = string | boolean;
+/** `choices` options hold the list of ticked values. */
+export type OptionValue = string | boolean | string[];
 
-/** Values by option key. A secret that has not been set is absent. */
+/** One entry of a `choices` option, supplied by the widget while it runs. */
+export interface Choice {
+  value: string;
+  label: string;
+  /** Entries with the same group are listed together under it. */
+  group?: string;
+}
+
+/** Values by option key. A secret or choice that has not been set is absent. */
 export type OptionValues = Record<string, OptionValue>;
 
 const KEY = /^[a-z][a-zA-Z0-9]{0,40}$/;
@@ -32,9 +42,25 @@ function parseOption(raw: unknown): WidgetOption | string {
     case "toggle":
       if (o.default !== undefined && typeof o.default !== "boolean") return `option "${o.key}": "default" must be true or false`;
       return { ...base, type: "toggle", default: o.default ?? false };
+    case "choices":
+      if (o.default !== undefined) return `option "${o.key}": choices cannot have a "default"`;
+      return { ...base, type: "choices" };
     default:
-      return `option "${o.key}": "type" must be secret, text or toggle`;
+      return `option "${o.key}": "type" must be secret, text, toggle or choices`;
   }
+}
+
+export function isStringList(raw: unknown): raw is string[] {
+  return Array.isArray(raw) && raw.every((item) => typeof item === "string");
+}
+
+/** Check the entries a widget supplies for a `choices` option. Throws if they can't be shown. */
+export function parseChoices(raw: unknown): Choice[] {
+  if (!Array.isArray(raw)) throw new Error("choices must be a list");
+  return raw.map((c: Partial<Choice> | null) => {
+    if (typeof c?.value !== "string" || typeof c.label !== "string") throw new Error("each choice needs a value and a label");
+    return { value: c.value, label: c.label, ...(typeof c.group === "string" && { group: c.group }) };
+  });
 }
 
 /** Validate the "options" list of a widget.json. */

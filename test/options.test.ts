@@ -10,6 +10,7 @@ import { createOptionStore } from "../src/widgets/optionStore";
 const token: WidgetOption = { key: "apiToken", label: "API token", type: "secret" };
 const city: WidgetOption = { key: "city", label: "City", type: "text", default: "London" };
 const loud: WidgetOption = { key: "loud", label: "Loud", type: "toggle", default: false };
+const feeds: WidgetOption = { key: "feeds", label: "Feeds", type: "choices" };
 
 describe("parseOptions", () => {
   it("accepts each type and fills in defaults", () => {
@@ -17,11 +18,13 @@ describe("parseOptions", () => {
       { key: "apiToken", label: "API token", type: "secret", help: "Find it in settings" },
       { key: "city", label: "City", type: "text" },
       { key: "loud", label: "Loud", type: "toggle", default: true },
+      feeds,
     ]);
     expect(r).toEqual({ ok: true, options: [
       { key: "apiToken", label: "API token", type: "secret", help: "Find it in settings" },
       { key: "city", label: "City", type: "text", default: "" },
       { key: "loud", label: "Loud", type: "toggle", default: true },
+      { key: "feeds", label: "Feeds", type: "choices" },
     ] });
     expect(parseOptions(undefined)).toEqual({ ok: true, options: [] });
   });
@@ -34,6 +37,7 @@ describe("parseOptions", () => {
     [[{ key: "a", label: "x", type: "number" }], "type"],
     [[{ key: "a", label: "x", type: "toggle", default: "yes" }], "default"],
     [[{ key: "a", label: "x", type: "secret", default: "hunter2" }], "default"],
+    [[{ key: "a", label: "x", type: "choices", default: ["b"] }], "default"],
     [[{ key: "a", label: "x", type: "text" }, { key: "a", label: "y", type: "text" }], "twice"],
   ])("rejects %j", (raw, mention) => {
     const r = parseOptions(raw);
@@ -74,6 +78,18 @@ describe("option store", () => {
     await reopened.set("w", token, undefined);
     await reopened.set("w", city, undefined);
     expect(await reopened.values("w", [token, city, loud])).toEqual({ city: "London", loud: true });
+  });
+
+  it("keeps choices as a list, tells none from not chosen, and ignores a damaged list", async () => {
+    const file = newFile();
+    const store = createOptionStore(file, cipher);
+    expect(await store.values("w", [feeds])).toEqual({});
+    await store.set("w", feeds, ["a", "b"]);
+    expect(await store.values("w", [feeds])).toEqual({ feeds: ["a", "b"] });
+    await store.set("w", feeds, []);
+    expect(store.summary("w", [feeds])).toEqual({ feeds: [] });
+    writeFileSync(file, JSON.stringify({ w: { feeds: ["a", 5] } }));
+    expect(await store.values("w", [feeds])).toEqual({});
   });
 
   it("tells the menu that a secret is set, without revealing it", async () => {
@@ -127,6 +143,36 @@ describe("buildWidgetMenus", () => {
     ]);
     const set = buildWidgetMenus([widget({ apiToken: true, city: "", loud: true })], handlers());
     expect(set[1].submenu?.map((i) => i.label)).toEqual(["Change API token…", "Remove API token", "City…", "Loud"]);
+  });
+
+  describe("choices", () => {
+    const entries = [
+      { value: "a", label: "Work", group: "Exchange" },
+      { value: "b", label: "Home", group: "iCloud" },
+      { value: "c", label: "Team", group: "Exchange" },
+    ];
+    const submenu = (h: ReturnType<typeof handlers>, values = {}, choices: Record<string, typeof entries> | undefined = { feeds: entries }) =>
+      buildWidgetMenus([{ id: "w", name: "W", options: [feeds], values, choices }], h)[1].submenu![0].submenu!;
+    const ticked = (items: ReturnType<typeof submenu>) => items.filter((i) => i.checked).map((i) => i.label);
+    const click = (items: ReturnType<typeof submenu>, label: string) => items.find((i) => i.label === label)!.click!();
+
+    it("lists entries by group, all ticked until the user chooses", () => {
+      const items = submenu(handlers());
+      expect(items.map((i) => i.label ?? "-")).toEqual(["All", "-", "Exchange", "Work", "Team", "-", "iCloud", "Home"]);
+      expect(ticked(items)).toEqual(["All", "Work", "Team", "Home"]);
+      expect(ticked(submenu(handlers(), { feeds: ["b"] }))).toEqual(["Home"]);
+    });
+    it("ticks and unticks, keeping choices that are not listed at the moment", () => {
+      const h = handlers();
+      click(submenu(h), "Home");
+      click(submenu(h, { feeds: ["offline", "a"] }), "Home");
+      click(submenu(h, { feeds: ["a"] }), "Work");
+      click(submenu(h, { feeds: ["a"] }), "All");
+      expect(h.onSet.mock.calls.map((c) => c[2])).toEqual([["a", "c"], ["offline", "a", "b"], [], undefined]);
+    });
+    it("says so when the widget has not supplied any", () => {
+      expect(submenu(handlers(), {}, {})).toEqual([{ label: "Nothing to choose from yet", enabled: false }]);
+    });
   });
 
   it("edits, removes and toggles", () => {

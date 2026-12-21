@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import type { OptionValue, OptionValues, WidgetOption } from "./options";
+import { isStringList, type OptionValue, type OptionValues, type WidgetOption } from "./options";
 
 /** Encrypts secrets; Electron's safeStorage fits. */
 export interface Cipher {
@@ -42,7 +42,7 @@ export function createOptionStore(file: string, cipher: Cipher): OptionStore {
     const saved = new Map(Object.entries(read()[widgetId] ?? {}));
     return options.filter((o) => o.type === "secret").flatMap((o): [string, string][] => {
       const stored = saved.get(o.key);
-      return typeof stored === "object" && stored !== null ? [[o.key, stored.encrypted]] : [];
+      return typeof stored === "object" && stored !== null && "encrypted" in stored ? [[o.key, stored.encrypted]] : [];
     });
   };
 
@@ -52,6 +52,10 @@ export function createOptionStore(file: string, cipher: Cipher): OptionStore {
     for (const option of options) {
       if (option.type === "secret") continue;
       const stored = saved.get(option.key);
+      if (option.type === "choices") {
+        if (isStringList(stored)) values[option.key] = stored;
+        continue;
+      }
       values[option.key] = typeof stored === typeof option.default ? (stored as OptionValue) : option.default;
     }
     return values;

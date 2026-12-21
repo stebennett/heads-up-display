@@ -56,3 +56,9 @@ open on it automatically, fill it, and later show key information for the day.
 ## Left to later
 
 Data layer, launch-at-login, packaging, handling the reported 90-degree rotation if needed.
+
+## Mac Calendar widget
+
+- Sits alongside `meetings`, which reads a file. Hidden by default, so nobody is asked for calendar access before choosing the widget.
+- Electron has no calendar API, so a small Swift program reads EventKit and prints JSON. It is given the chosen calendars, so events from the others are never read.
+- `choices` options get their entries from the widget while it runs, because they can't be known in `widget.json`. Not having chosen is kept apart from choosing none: the first means all.

@@ -1,0 +1,9 @@
+{
+  "id": "mac-calendar",
+  "name": "Mac Calendar",
+  "version": "1.0.0",
+  "width": 3,
+  "main": "main.js",
+  "refreshSeconds": 60,
+  "options": [{ "key": "calendars", "label": "Calendars", "type": "choices" }]
+}

@@ -6,7 +6,7 @@ import { discoverWidgets, type LoadedWidget, type WidgetError } from "./widgets/
 import type { WidgetLayoutConfig } from "./widgets/layout";
 import { applyLayout, layoutRows, loadLayout, saveLayout, validatePlacements, type LayoutRow } from "./widgets/savedLayout";
 import type { OptionStore } from "./widgets/optionStore";
-import type { OptionValue, WidgetOption } from "./widgets/options";
+import type { Choice, OptionValue, WidgetOption } from "./widgets/options";
 import { startProviders, type Provider, type WidgetMessage } from "./widgets/runner";
 import { resolveWithin } from "./widgets/safePath";
 const SCHEME = "hud-widget";
@@ -26,6 +26,8 @@ interface Options {
   /** Where the layout chosen in the panel is kept. */
   layoutFile: string;
   optionStore: OptionStore;
+  /** Called when a widget changes the entries it offers in the menu. */
+  onChoicesChanged: () => void;
   getWindow: () => BrowserWindow | null;
 }
 let opts: Options;
@@ -37,6 +39,8 @@ let errors: WidgetError[] = [];
 /** Stops each running widget's provider, by widget id. */
 const running = new Map<string, () => void>();
 const latest = new Map<string, WidgetMessage>();
+/** Entries for `choices` options, by widget id and then option key. */
+const choices = new Map<string, Record<string, Choice[]>>();
 export function userWidgetsDir(): string {
   const dir = join(app.getPath("userData"), "widgets");
   mkdirSync(dir, { recursive: true });
@@ -45,6 +49,13 @@ export function userWidgetsDir(): string {
 export function openUserWidgetsFolder(): void {
   void shell.openPath(userWidgetsDir());
 }
+function storeChoices(id: string, key: string, list: Choice[]): void {
+  const known = choices.get(id) ?? {};
+  if (JSON.stringify(known[key]) === JSON.stringify(list)) return; // don't rebuild the menu on every run
+  choices.set(id, { ...known, [key]: list });
+  opts.onChoicesChanged();
+}
+
 /** (Re)start one widget's data provider, leaving the others alone. */
 function startProvider(widget: LoadedWidget): void {
   running.get(widget.manifest.id)?.();
@@ -56,6 +67,7 @@ function startProvider(widget: LoadedWidget): void {
     },
     resolve: resolveWithin,
     options: (w) => opts.optionStore.values(w.manifest.id, w.manifest.options ?? []),
+    onChoices: storeChoices,
     log: (line) => console.warn(line),
     send: (id, msg) => {
       latest.set(id, msg);
@@ -75,6 +87,7 @@ function load(): void {
   widgets = arrange();
   for (const e of errors) console.warn(`Widget not loaded (${e.dir}): ${e.error}`);
   latest.clear();
+  choices.clear();
   widgets.forEach(startProvider);
 }
 /** Rediscover widgets from disk and reload the display. */
@@ -122,6 +135,7 @@ export function widgetOptions() {
     name: w.manifest.name,
     options: w.manifest.options ?? [],
     values: opts.optionStore.summary(w.manifest.id, w.manifest.options ?? []),
+    choices: choices.get(w.manifest.id),
   }));
 }
 

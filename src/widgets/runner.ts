@@ -1,7 +1,13 @@
 import type { LoadedWidget } from "./loader";
-import type { OptionValues } from "./options";
+import { parseChoices, type Choice, type OptionValues } from "./options";
 export interface Provider {
-  fetch(ctx: { widgetId: string; dir: string; options: OptionValues }): unknown | Promise<unknown>;
+  fetch(ctx: {
+    widgetId: string;
+    dir: string;
+    options: OptionValues;
+    /** Offer these entries in the menu for a `choices` option. */
+    setChoices: (key: string, choices: Choice[]) => void;
+  }): unknown | Promise<unknown>;
 }
 export interface WidgetMessage {
   data?: unknown;
@@ -16,6 +22,7 @@ export interface RunnerDeps {
   send: (widgetId: string, msg: WidgetMessage) => void;
   /** Current values of a widget's options, read afresh for every run. */
   options?: (widget: LoadedWidget) => OptionValues | Promise<OptionValues>;
+  onChoices?: (widgetId: string, key: string, choices: Choice[]) => void;
   log?: (line: string) => void;
 }
 /**
@@ -44,13 +51,20 @@ export function startProviders(widgets: LoadedWidget[], deps: RunnerDeps): () =>
       deps.send(id, { error, at: Date.now() });
       continue;
     }
+    const setChoices = (key: string, raw: unknown) => {
+      if (!w.manifest.options?.some((o) => o.key === key && o.type === "choices")) {
+        throw new Error(`"${key}" is not a choices option in widget.json`);
+      }
+      const choices = parseChoices(raw);
+      if (!stopped) deps.onChoices?.(id, key, choices);
+    };
     let running = false;
     const run = async () => {
       if (running) return;
       running = true;
       try {
         const options = (await deps.options?.(w)) ?? {};
-        const data = await provider.fetch({ widgetId: id, dir: w.dir, options });
+        const data = await provider.fetch({ widgetId: id, dir: w.dir, options, setChoices });
         send(id, { data, at: Date.now() });
       } catch (e) {
         const error = (e as Error).message ?? String(e);

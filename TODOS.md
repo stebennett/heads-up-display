@@ -72,7 +72,15 @@ Meetings (`widgets/meetings`):
 - [x] Unit tests, and checked on the real bar with sample meetings
 - [x] Feed format and scheduled-job prompt documented; README up to date
 - [x] Verified with real Outlook meetings (multi-day blocks are left out as a result)
-- [x] Background job (`npm run calendar-job -- install`) keeps the feed current; installed, and its first run checked
+- [x] Outlook background job removed: the widget only reads a file, and `mac-calendar` reads the calendar directly
+
+Mac Calendar (`widgets/mac-calendar`):
+
+- [x] Widget shows the next event, what is on now and what follows, from the Mac Calendar app
+- [x] Menu lists your calendars by account, to choose which to show (new `choices` option type, open to any widget)
+- [x] Unit tests; menu and widget checked in the real app, and in a packaged copy, with made-up calendars
+- [x] Widget README, developer guide and README up to date
+- [ ] Calendar access allowed, and the widget checked against real calendars
 
 Claude usage (`widgets/claude-usage`):
 

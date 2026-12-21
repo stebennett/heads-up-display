@@ -152,6 +152,7 @@ app.whenReady().then(() => {
     defaultLayout: () => config.widgets,
     layoutFile: join(app.getPath("userData"), "layout.json"),
     optionStore: createOptionStore(join(app.getPath("userData"), "widget-options.json"), safeStorage),
+    onChoicesChanged: syncToDisplay, // rebuilds the menu, which lists them
     getWindow: () => win,
   });
   syncToDisplay();

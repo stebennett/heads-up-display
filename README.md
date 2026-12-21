@@ -6,7 +6,7 @@ under the main screens, ready to show key information through the day.
 ## Run
 
 ```sh
-npm install
+npm install          # also needs Apple's command line tools: xcode-select --install
 npm start            # build and launch on the bar
 npm run displays     # list displays as Electron sees them (id, label, bounds)
 npm test             # unit tests
@@ -61,7 +61,7 @@ code path as the menu, prints where the window landed and quits.
 
 The display is a row of widgets. Each widget is a folder with a `widget.json` manifest, an
 `index.html` (shown in a sandboxed iframe) and an optional `main.js` data provider that runs
-in the main process on a timer and pushes data to the page. Built-ins (`claude-usage`, `clock`, `meetings`, `todoist`, `uptime`) are in
+in the main process on a timer and pushes data to the page. Built-ins (`claude-usage`, `clock`, `mac-calendar`, `meetings`, `todoist`, `uptime`) are in
 `widgets/`; add your own through the menu-bar icon → **Open widgets folder**, then
 **Reload widgets**.
 
@@ -71,8 +71,12 @@ data folder. Until you apply one, or after **Use defaults**, `widgets.order` and
 in `heads-up.config.json` decide.
 
 The built-in `meetings` widget shows the time to your next meeting and an outline of what follows.
-It reads a local file that a background job fills from Outlook. Set the job up with
-`npm run calendar-job -- install`; see [its README](widgets/meetings/README.md).
+It reads a local calendar file that you provide; see [its README](widgets/meetings/README.md) for the
+format.
+
+The built-in `mac-calendar` widget shows the same from the Mac Calendar app, for the calendars you tick
+under **Mac Calendar** in the menu. It is hidden until you add it with **Arrange widgets...**, and macOS
+then asks for calendar access. See [its README](widgets/mac-calendar/README.md).
 
 The built-in `claude-usage` widget shows how much of your Claude plan limits you have used and your
 token counts, plus the sessions in progress, for the account Claude Code is logged in to; see
@@ -81,10 +85,10 @@ token counts, plus the sessions in progress, for the account Claude Code is logg
 The built-in `todoist` widget shows your top Todoist tasks from the Todoist API. Add your API
 token from the menu-bar icon: **Todoist > Set API token...**. See [its README](widgets/todoist/README.md).
 
-The bar holds 12 columns and the built-ins need 14, so `uptime` (System) is hidden in
-`heads-up.config.json` by default. Use **Arrange widgets...** to change what fits.
+The bar holds 12 columns and the built-ins need 17, so `mac-calendar` and `uptime` (System) are hidden
+in `heads-up.config.json` by default. Use **Arrange widgets...** to change what fits.
 
-Widgets can add their own options to the menu-bar icon's menu (secrets, text and tick boxes) by
+Widgets can add their own options to the menu-bar icon's menu (secrets, text, tick boxes and lists to choose from) by
 listing them in `widget.json`. Secrets are stored encrypted. See
 [Options in the menu-bar menu](docs/WIDGETS.md#options-in-the-menu-bar-menu).
 
@@ -110,7 +114,7 @@ quick start, the manifest and SDK reference, a worked example
 - `widgets/`: built-in widgets
 - `src/loginItem.ts`: the **Open at login** setting, which macOS stores
 - `assets/`: the app icon, `icon.svg` and the `icon.icns` made from it by `npm run icon` (needs `rsvg-convert`)
-- `scripts/calendar-feed.mjs`, `scripts/calendar-job.mjs`: the Outlook job for the meetings widget, and its installer (tested)
+- `scripts/build-calendar-helper.sh`: compiles the Mac Calendar widget's Swift helper, as part of `npm run build`
 - `scripts/package.mjs`: builds the installer with `@electron/packager` and macOS's own tools
 - `docs/WIDGETS.md`: widget developer guide; `docs/examples/`: tested example widgets;
   `docs/superpowers/specs/`: design notes

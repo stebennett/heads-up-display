@@ -1,10 +1,16 @@
-// Reads the calendar feed: a JSON file written by a scheduled job (see README.md).
+// Reads the calendar feed: a JSON file written by something else (see README.md).
 // It holds private data, so it lives in the app's data folder, not in this repository.
 const { readFileSync, statSync } = require("node:fs");
 const { homedir } = require("node:os");
 const { join } = require("node:path");
 const DEFAULT_FEED = join(homedir(), "Library", "Application Support", "heads-up-display", "calendar.json");
 const DAY = 24 * 60 * 60 * 1000;
+/** The "Calendar file" option, then HUD_CALENDAR_FILE, then the app's data folder. A leading ~ is this user's home. */
+function feedPath(options) {
+  const chosen = ((options && options.file) || "").trim();
+  if (!chosen) return process.env.HUD_CALENDAR_FILE || DEFAULT_FEED;
+  return chosen === "~" || chosen.startsWith("~/") ? join(homedir(), chosen.slice(1)) : chosen;
+}
 function toMeeting(e) {
   // Times without an offset are local wall-clock times, which is how Date parses them.
   const start = Date.parse(e.start);
@@ -13,14 +19,14 @@ function toMeeting(e) {
   return { subject: String(e.subject || "(no subject)"), start, end };
 }
 module.exports = {
-  async fetch() {
-    const file = process.env.HUD_CALENDAR_FILE || DEFAULT_FEED;
+  async fetch({ options } = {}) {
+    const file = feedPath(options);
     let text, updatedAt;
     try {
       text = readFileSync(file, "utf8");
       updatedAt = statSync(file).mtimeMs;
     } catch (e) {
-      throw new Error(e.code === "ENOENT" ? "No calendar data yet: run the calendar job" : `Cannot read calendar feed (${e.code})`);
+      throw new Error(e.code === "ENOENT" ? "No calendar file yet: see the meetings widget's README" : `Cannot read calendar feed (${e.code})`);
     }
     let events;
     try {

@@ -12,6 +12,8 @@ npm run displays     # list displays as Electron sees them (id, label, bounds)
 npm test             # unit tests
 npm run package      # build an installer in out/
 ```
+If you have [just](https://github.com/casey/just), `just` lists the same jobs: `just build`, `just test`,
+`just check` (type-check and test) and `just package` (checks first, then builds the installer).
 
 ## Install on this Mac
 

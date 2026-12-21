@@ -4,11 +4,13 @@ install:
     npm ci
 build:
     npm run build
+lint:
+    npm run lint
 typecheck:
     npm run typecheck
 test:
     npm test
-check: typecheck test
+check: lint typecheck test
 package: check
     npm run package
 start:

@@ -109,3 +109,12 @@ Not started: incidents, sprint, Slack mentions, as plugins using the mechanism a
 - [x] App icon
 - [x] **Open at login** in the menu-bar menu, checked by registering and removing the login item in the packaged app
 - [ ] Confirm the installed app opens after a real logout and login
+
+## Phase 3b: CI and releases
+
+- [x] Linter (Biome) with `npm run lint` and `just lint`; existing lint errors fixed
+- [x] CI workflow: lint, type-check, test and DMG build on pull requests and pushes to `main`
+- [x] Release workflow: `vX.Y.Z` tags check the version, run CI, create a GitHub release with the DMG and publish to GitHub Packages
+- [x] Workflows checked with actionlint; publish staging checked with `npm pack --dry-run`
+- [ ] First release run checked on GitHub (needs a tag after merge)
+- [x] README up to date

@@ -10,10 +10,11 @@ npm install          # also needs Apple's command line tools: xcode-select --ins
 npm start            # build and launch on the bar
 npm run displays     # list displays as Electron sees them (id, label, bounds)
 npm test             # unit tests
+npm run lint         # lint with Biome
 npm run package      # build an installer in out/
 ```
 If you have [just](https://github.com/casey/just), `just` lists the same jobs: `just build`, `just test`,
-`just check` (type-check and test) and `just package` (checks first, then builds the installer).
+`just lint`, `just check` (lint, type-check and test) and `just package` (checks first, then builds the installer).
 
 ## Install on this Mac
 
@@ -29,6 +30,23 @@ look for its icon in the menu bar, and quit it from there. To start it with your
 - The app is signed only for local use, not notarised, so macOS will block a copy downloaded on
   another Mac. After installing a new build, macOS may ask for access to the Keychain item that
   protects saved secrets such as the Todoist token.
+
+## CI and releases
+
+GitHub Actions runs lint, type-check and tests on Ubuntu, and builds the DMG on macOS, for every pull
+request and every push to `main` (`.github/workflows/ci.yml`). Each run keeps the DMG as a `dmg` artifact
+for 14 days.
+
+To release, bump `version` in `package.json`, merge it to `main`, then push a matching tag:
+
+```sh
+git tag v0.2.0 && git push origin v0.2.0
+```
+
+A tag of the form `vX.Y.Z` runs `.github/workflows/release.yml`: it checks the tag matches
+`package.json`, runs the full CI, creates a GitHub release with the DMG attached and publishes
+`@stebennett/heads-up-display` (the DMG and this README) to GitHub Packages. The DMG is built on an
+Apple silicon runner, so it is for Apple silicon Macs.
 
 ## How it finds the bar
 
@@ -118,6 +136,8 @@ quick start, the manifest and SDK reference, a worked example
 - `assets/`: the app icon, `icon.svg` and the `icon.icns` made from it by `npm run icon` (needs `rsvg-convert`)
 - `scripts/build-calendar-helper.sh`: compiles the Mac Calendar widget's Swift helper, as part of `npm run build`
 - `scripts/package.mjs`: builds the installer with `@electron/packager` and macOS's own tools
+- `scripts/release-package.mjs`: writes the package.json published to GitHub Packages on release
+- `.github/workflows/`: CI (`ci.yml`) and release (`release.yml`); `biome.json` holds the lint rules
 - `docs/WIDGETS.md`: widget developer guide; `docs/examples/`: tested example widgets;
   `docs/superpowers/specs/`: design notes
 

@@ -92,7 +92,7 @@ function load(): void {
 }
 /** Rediscover widgets from disk and reload the display. */
 export function reloadWidgets(): void {
-  running.forEach((stop) => stop());
+  for (const stop of running.values()) stop();
   running.clear();
   load();
   opts.getWindow()?.webContents.reload();

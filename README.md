@@ -10,10 +10,12 @@ npm install          # also needs Apple's command line tools: xcode-select --ins
 npm start            # build and launch on the bar
 npm run displays     # list displays as Electron sees them (id, label, bounds)
 npm test             # unit tests
+npm run lint         # lint with Biome
 npm run package      # build an installer in out/
 ```
 If you have [just](https://github.com/casey/just), `just` lists the same jobs: `just build`, `just test`,
-`just check` (type-check and test) and `just package` (checks first, then builds the installer).
+`just lint`, `just check` (lint, type-check and test), `just package` (checks first, then builds the installer),
+and `just release` / `just tag` (see [CI and releases](#ci-and-releases)).
 
 ## Install on this Mac
 
@@ -29,6 +31,33 @@ look for its icon in the menu bar, and quit it from there. To start it with your
 - The app is signed only for local use, not notarised, so macOS will block a copy downloaded on
   another Mac. After installing a new build, macOS may ask for access to the Keychain item that
   protects saved secrets such as the Todoist token.
+
+## CI and releases
+
+GitHub Actions runs lint, type-check and tests on Ubuntu, and builds the DMG on macOS, for every pull
+request and every push to `main` (`.github/workflows/ci.yml`). Each run keeps the DMG as a `dmg` artifact
+for 14 days.
+
+`main` is protected: changes go in through pull requests, which merge once Lint, Test and Build pass
+on a branch that is up to date with `main` and every review conversation is resolved. No approval is needed.
+Nobody can force-push or delete `main`, admins included.
+
+To release, in two steps, from an up-to-date `main` with no uncommitted changes:
+
+```sh
+just release minor   # or patch (the default), major, or an exact version such as 1.2.0
+# review and merge the "Release vX.Y.Z" pull request it opens, then:
+git switch main && git pull && just tag
+```
+
+`just release` runs lint, type-check and tests, bumps `version` in `package.json` and
+`package-lock.json` on a `release/vX.Y.Z` branch, pushes it and opens a pull request (it needs the
+[`gh`](https://cli.github.com) CLI). `just tag` tags `main` with that version and pushes the tag.
+
+A tag of the form `vX.Y.Z` runs `.github/workflows/release.yml`: it checks the tag matches
+`package.json`, runs the full CI, creates a GitHub release with the DMG attached and publishes
+`@stebennett/heads-up-display` (the DMG and this README) to GitHub Packages. The DMG is built on an
+Apple silicon runner, so it is for Apple silicon Macs.
 
 ## How it finds the bar
 
@@ -118,6 +147,9 @@ quick start, the manifest and SDK reference, a worked example
 - `assets/`: the app icon, `icon.svg` and the `icon.icns` made from it by `npm run icon` (needs `rsvg-convert`)
 - `scripts/build-calendar-helper.sh`: compiles the Mac Calendar widget's Swift helper, as part of `npm run build`
 - `scripts/package.mjs`: builds the installer with `@electron/packager` and macOS's own tools
+- `scripts/release.sh`, `scripts/tag-release.sh`: `just release` and `just tag`
+- `scripts/release-package.mjs`: writes the package.json published to GitHub Packages on release
+- `.github/workflows/`: CI (`ci.yml`) and release (`release.yml`); `biome.json` holds the lint rules
 - `docs/WIDGETS.md`: widget developer guide; `docs/examples/`: tested example widgets;
   `docs/superpowers/specs/`: design notes
 

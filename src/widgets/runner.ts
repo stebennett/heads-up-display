@@ -79,6 +79,6 @@ export function startProviders(widgets: LoadedWidget[], deps: RunnerDeps): () =>
   }
   return () => {
     stopped = true;
-    timers.forEach((t) => clearInterval(t));
+    for (const t of timers) clearInterval(t);
   };
 }

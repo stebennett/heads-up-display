@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { parseManifest, type WidgetManifest } from "./manifest";
+import { type ParseResult, parseManifest, type WidgetManifest } from "./manifest";
 import { resolveWithin } from "./safePath";
 export interface LoadedWidget {
   manifest: WidgetManifest;
@@ -25,7 +25,7 @@ export function discoverWidgets(roots: string[]): { widgets: LoadedWidget[]; err
       if (!statSync(dir).isDirectory()) continue;
       const file = join(dir, "widget.json");
       if (!existsSync(file)) continue;
-      let parsed;
+      let parsed: ParseResult;
       try {
         parsed = parseManifest(JSON.parse(readFileSync(file, "utf8")));
       } catch (e) {

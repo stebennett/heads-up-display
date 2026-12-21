@@ -178,7 +178,7 @@ describe("buildWidgetMenus", () => {
   it("edits, removes and toggles", () => {
     const h = handlers();
     const items = buildWidgetMenus([widget({ apiToken: true, city: "London", loud: true })], h)[1].submenu!;
-    items.forEach((i) => i.click?.());
+    for (const i of items) i.click?.();
     expect(h.onEdit.mock.calls).toEqual([["w", token], ["w", city]]);
     expect(h.onSet.mock.calls).toEqual([["w", token, undefined], ["w", loud, false]]);
   });

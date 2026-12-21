@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { LoadedWidget } from "../src/widgets/loader";
 import { applyLayout, layoutRows, loadLayout, saveLayout, validatePlacements } from "../src/widgets/savedLayout";
+import { fileStorage, memoryStorage } from "../src/widgets/storage";
 
 const widget = (id: string, width = 4): LoadedWidget =>
   ({ dir: `/w/${id}`, manifest: { id, name: id.toUpperCase(), entry: "index.html", width, refreshSeconds: 10 } });
@@ -37,20 +38,32 @@ describe("saved layout file", () => {
 
   it("round-trips, and removing it is safe to repeat", () => {
     const file = newFile();
-    expect(loadLayout(file)).toBeUndefined();
-    saveLayout(file, layout);
-    expect(loadLayout(file)).toEqual(layout);
-    saveLayout(file, undefined);
-    saveLayout(file, undefined);
+    expect(loadLayout(fileStorage(file))).toBeUndefined();
+    saveLayout(fileStorage(file), layout);
+    expect(loadLayout(fileStorage(file))).toEqual(layout);
+    saveLayout(fileStorage(file), undefined);
+    saveLayout(fileStorage(file), undefined);
     expect(existsSync(file)).toBe(false);
+  });
+
+  it("can be kept in memory instead, leaving the saved file alone", () => {
+    const file = newFile();
+    saveLayout(fileStorage(file), layout);
+    const memory = memoryStorage();
+    expect(loadLayout(memory)).toBeUndefined();
+    saveLayout(memory, { shown: [{ id: "a", width: 3 }], hidden: [] });
+    expect(loadLayout(memory)).toEqual({ shown: [{ id: "a", width: 3 }], hidden: [] });
+    saveLayout(memory, undefined);
+    expect(loadLayout(memory)).toBeUndefined();
+    expect(loadLayout(fileStorage(file))).toEqual(layout);
   });
 
   it("ignores a file it cannot use", () => {
     const file = newFile();
-    saveLayout(file, layout);
+    saveLayout(fileStorage(file), layout);
     for (const bad of ["{oops", "null", '{"shown":[]}', '{"shown":[{"id":"a","width":99}]}']) {
       writeFileSync(file, bad);
-      expect(loadLayout(file)).toBeUndefined();
+      expect(loadLayout(fileStorage(file))).toBeUndefined();
     }
   });
 });

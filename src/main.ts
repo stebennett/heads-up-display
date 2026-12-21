@@ -12,7 +12,8 @@ import {
   setWidgetOption,  userWidgetsDir, widgetOptions,
 } from "./widgetHost";
 import type { OptionValue, WidgetOption } from "./widgets/options";
-import { createOptionStore } from "./widgets/optionStore";
+import { createOptionStore, noCipher } from "./widgets/optionStore";
+import { fileStorage, memoryStorage } from "./widgets/storage";
 const root = join(__dirname, "..");
 const config = loadConfig(root);
 registerWidgetScheme();
@@ -182,8 +183,11 @@ app.whenReady().then(() => {
     roots: [join(root, "widgets"), userWidgetsDir()],
     sdkDir: __dirname,
     defaultLayout: () => config.widgets,
-    layoutFile: join(app.getPath("userData"), "layout.json"),
-    optionStore: createOptionStore(join(app.getPath("userData"), "widget-options.json"), safeStorage),
+    // A development window keeps its layout and options (keys included) in memory, apart from the real app's.
+    layoutStorage: windowed ? memoryStorage() : fileStorage(join(app.getPath("userData"), "layout.json")),
+    optionStore: windowed
+      ? createOptionStore(memoryStorage(), noCipher)
+      : createOptionStore(fileStorage(join(app.getPath("userData"), "widget-options.json")), safeStorage),
     onChoicesChanged: syncToDisplay, // rebuilds the menu, which lists them
     getWindow: () => win,
   });

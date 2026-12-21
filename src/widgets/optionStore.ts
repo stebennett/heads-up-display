@@ -1,6 +1,5 @@
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
 import { isStringList, type OptionValue, type OptionValues, type WidgetOption } from "./options";
+import type { Storage } from "./storage";
 
 /** Encrypts secrets; Electron's safeStorage fits. */
 export interface Cipher {
@@ -22,21 +21,27 @@ export interface OptionStore {
   set(widgetId: string, option: WidgetOption, value: OptionValue | undefined): Promise<void>;
 }
 
-export function createOptionStore(file: string, cipher: Cipher): OptionStore {
+/**
+ * Leaves secrets as they are. Only for options kept in memory, which never reach the disk, so a
+ * development run doesn't need the Keychain.
+ */
+export const noCipher: Cipher = {
+  isAsyncEncryptionAvailable: async () => true,
+  encryptStringAsync: async (plain) => Buffer.from(plain),
+  decryptStringAsync: async (encrypted) => ({ result: encrypted.toString() }),
+};
+
+export function createOptionStore(storage: Storage, cipher: Cipher): OptionStore {
   const read = (): StoredFile => {
     try {
-      const parsed: unknown = JSON.parse(readFileSync(file, "utf8"));
+      const parsed: unknown = JSON.parse(storage.read() ?? "{}");
       return typeof parsed === "object" && parsed !== null ? (parsed as StoredFile) : {};
     } catch {
-      return {}; // missing or corrupt: nothing is set
+      return {}; // corrupt: nothing is set
     }
   };
 
-  const write = (all: StoredFile): void => {
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(`${file}.tmp`, JSON.stringify(all, null, 2), { mode: 0o600 });
-    renameSync(`${file}.tmp`, file);
-  };
+  const write = (all: StoredFile): void => storage.write(JSON.stringify(all, null, 2));
 
   const encryptedSecrets = (widgetId: string, options: WidgetOption[]): [string, string][] => {
     const saved = new Map(Object.entries(read()[widgetId] ?? {}));

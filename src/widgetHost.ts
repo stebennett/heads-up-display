@@ -6,6 +6,7 @@ import { discoverWidgets, type LoadedWidget, type WidgetError } from "./widgets/
 import type { WidgetLayoutConfig } from "./widgets/layout";
 import { applyLayout, layoutRows, loadLayout, saveLayout, validatePlacements, type LayoutRow } from "./widgets/savedLayout";
 import type { OptionStore } from "./widgets/optionStore";
+import type { Storage } from "./widgets/storage";
 import type { Choice, OptionValue, WidgetOption } from "./widgets/options";
 import { startProviders, type Provider, type WidgetMessage } from "./widgets/runner";
 import { resolveWithin } from "./widgets/safePath";
@@ -24,7 +25,7 @@ interface Options {
   /** Layout to use until one is saved from the panel. */
   defaultLayout: () => WidgetLayoutConfig | undefined;
   /** Where the layout chosen in the panel is kept. */
-  layoutFile: string;
+  layoutStorage: Storage;
   optionStore: OptionStore;
   /** Called when a widget changes the entries it offers in the menu. */
   onChoicesChanged: () => void;
@@ -77,7 +78,7 @@ function startProvider(widget: LoadedWidget): void {
 }
 
 function arrange(): LoadedWidget[] {
-  return applyLayout(installed, loadLayout(opts.layoutFile), opts.defaultLayout());
+  return applyLayout(installed, loadLayout(opts.layoutStorage), opts.defaultLayout());
 }
 
 function load(): void {
@@ -107,14 +108,14 @@ export function currentLayout(): LayoutRow[] {
  */
 export function setLayout(placements: unknown): void {
   if (placements === undefined) {
-    saveLayout(opts.layoutFile, undefined);
+    saveLayout(opts.layoutStorage, undefined);
   } else {
     const shown = validatePlacements(placements);
     const ids = new Set(shown.map((p) => p.id));
     if (shown.some((p) => !installed.some((w) => w.manifest.id === p.id))) {
       throw new Error("A widget in this layout is no longer installed");
     }
-    saveLayout(opts.layoutFile, { shown, hidden: installed.map((w) => w.manifest.id).filter((id) => !ids.has(id)) });
+    saveLayout(opts.layoutStorage, { shown, hidden: installed.map((w) => w.manifest.id).filter((id) => !ids.has(id)) });
   }
   widgets = arrange();
   const onBar = new Set(widgets.map((w) => w.manifest.id));

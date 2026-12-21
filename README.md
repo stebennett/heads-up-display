@@ -20,8 +20,9 @@ If you have [just](https://github.com/casey/just), `just` lists the same jobs: `
 [CI and releases](#ci-and-releases)).
 
 The floating window is the size of the bar in `heads-up.config.json` and can be moved like any window;
-closing it quits. It doesn't move or cover any screen, and its screen choice in the menu isn't saved.
-Widget options and layout are shared with the real app.
+closing it quits. It doesn't move or cover any screen, and is kept apart from the real app: its
+screen choice, widget layout and widget options (API keys included) are held in memory and forgotten
+when it quits, so set keys again from its menu-bar icon each run.
 
 ## Install on this Mac
 

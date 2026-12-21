@@ -99,6 +99,17 @@ Todoist (`widgets/todoist`):
 - [x] Token setup documented; README up to date
 - [ ] API token added from the menu-bar icon, and the widget checked against the live API
 
+Clock weather (`widgets/clock`):
+
+- [x] "CLOCK" heading removed; date shortened to one line (`Mon 21 Dec`)
+- [x] Weather under the date: icons labelled NOW and +1HR, current temperature and today's range, in °C
+- [x] Provider calls OpenWeatherMap One Call API 4.0 (current, 1h and 1day timelines) in metric units
+- [x] Condition ids mapped to SVG weather icons (day and night), with a fallback on the condition's `main`
+- [x] API key (secret) and location (place name or lat,lon) options in the menu-bar menu
+- [x] Unit tests; every icon and the setup message checked at the real widget size; checked in the real app
+- [x] Widget README, developer guide and README up to date
+- [ ] API key added from the menu-bar icon, and the widget checked against the live API
+
 Not started: incidents, sprint, Slack mentions, as plugins using the mechanism above.
 
 ## Phase 3: Packaging and launch-at-login (in progress)

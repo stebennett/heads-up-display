@@ -116,5 +116,6 @@ Not started: incidents, sprint, Slack mentions, as plugins using the mechanism a
 - [x] CI workflow: lint, type-check, test and DMG build on pull requests and pushes to `main`
 - [x] Release workflow: `vX.Y.Z` tags check the version, run CI, create a GitHub release with the DMG and publish to GitHub Packages
 - [x] Workflows checked with actionlint; publish staging checked with `npm pack --dry-run`
+- [x] `just release` bumps the version and opens a release pull request; `just tag` pushes the tag (checked against a local test remote)
 - [ ] First release run checked on GitHub (needs a tag after merge)
 - [x] README up to date
